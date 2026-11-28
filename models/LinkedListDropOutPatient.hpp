@@ -1,0 +1,37 @@
+#ifndef _DROP_OUT_PATIENT_LIST_HPP_
+#define _DROP_OUT_PATIENT_LIST_HPP_
+
+#include "Shifts.hpp"
+#include <list>
+#include <string>
+#include <iostream>
+
+using namespace std;
+
+typedef struct NoLinkedListDropOutPatient
+{
+    Patient Patient;
+    NoLinkedListDropOutPatient *nextNoLinkedListDropOutPatient;
+};
+
+// lista Encadeada Cadastro Desistentes
+class LinkedListDropOutPatient
+{
+
+private:
+    NoLinkedListDropOutPatient *noLinkedListDropOutPatient;
+    NoLinkedListDropOutPatient *head;
+
+public:
+    LinkedListDropOutPatient();
+
+    void insertLinkedListDropOutPatient(Patient patient);
+    Patient searchLinkedListDropOutPatientName(string namePatient);
+    Patient searchLinkedListDropOutPatientId(int idPatient);
+    bool removeLinkedListDropOutPatientPatient(int idPatient);
+    bool isEmpty();
+
+    ~LinkedListDropOutPatient();
+};
+
+#endif

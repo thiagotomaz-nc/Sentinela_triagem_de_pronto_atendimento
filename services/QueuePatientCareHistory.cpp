@@ -59,6 +59,7 @@ Patient QueuePatientCareHistory::getPeek()
 {
     return this->tail->Patient;
 }
+
 void QueuePatientCareHistory::showQueuePatientCareHistory()
 {
     cout << "HISTORICO DOS PACIANTES" << endl;
@@ -76,7 +77,7 @@ void QueuePatientCareHistory::showQueuePatientCareHistory()
         return;
     }
 
-    cout << "Histórico vazio!"
+    cout << "Histórico vazio!";
 }
 
 QueuePatientCareHistory::~QueuePatientCareHistory()
@@ -93,6 +94,6 @@ QueuePatientCareHistory::~QueuePatientCareHistory()
 
         this->noQueuePatientCareHistory = nullptr;
 
-        cout << "Historico destruido. Remetente: class [ QueuePatientCareHistory ]" << endl;
+        cout << "Historico destruido. Remetente: destrutor class [ QueuePatientCareHistory ]" << endl;
     }
 }
