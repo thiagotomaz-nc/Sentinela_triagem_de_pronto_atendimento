@@ -28,6 +28,9 @@ public:
 
     string getShiftDateBR();
 
+    string getShiftName();
+    void setShiftName(string novoNome); //faltaram
+
     int getShiftStartTime();
     void setShiftStartTime(int novaHoraInicio);
 

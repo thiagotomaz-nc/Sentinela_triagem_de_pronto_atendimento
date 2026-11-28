@@ -3,7 +3,7 @@
 // implementação da classe Hospital
 EmergencyCareUnit::EmergencyCareUnit()
 {
-    this->nameEmergencyCareUnit = "UPA Sentila";
+    this->nameEmergencyCareUnit = "UPA Sentinela";
 }
 
 EmergencyCareUnit::EmergencyCareUnit(const string &nameEmergencyCareUnit)
