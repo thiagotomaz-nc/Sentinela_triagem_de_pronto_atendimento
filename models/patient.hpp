@@ -18,10 +18,11 @@ private:
     string complaint;
     int priority;
     int arrival;
+    string medicalRecord;
     StageOfPatientCare stagePatient;
 
 public:
-    Patient();                                                                                                   // construtor vazio;
+    Patient();                                                                                                                  // construtor vazio;
     Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient); // Item(const Item& copyItem); // construtor parametrizado
 
     int getId() const;
@@ -36,14 +37,17 @@ public:
     string getComplaint() const;
     void setComplaint(int newComplaint);
 
+    string getMedicalRecord() const;
+    void setMedicalRecord(int newMedicalRecord);
+
     int getPriority() const;
     void setPriority(int newPriority);
 
     int getArrival() const;
     void setArrival(int newArrival);
 
-    StageOfPatientCare getStatusPatient();
-    void setStatusPatient(StageOfPatientCare newStatusPatient);
+    string getStagePatient();
+    void setStagePatient(StageOfPatientCare newStagePatient);
 
     ~Patient();
 };

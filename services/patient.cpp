@@ -4,7 +4,7 @@
 // construtor vazio{}
 Patient::Patient() {}
 
-// Item(const Item& copyItem){} // construtor parametrizado
+// Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient){} // construtor parametrizado
 Patient::Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient)
 {
     this->id = -1;
@@ -25,7 +25,8 @@ void Patient::setId(int newId)
     this->id = newId;
 }
 
-string Patient::getName() const {
+string Patient::getName() const
+{
     return this->name;
 }
 void Patient::setName(string newName)
@@ -33,40 +34,68 @@ void Patient::setName(string newName)
     this->name = newName;
 }
 
-int Patient::getAge() const {
+int Patient::getAge() const
+{
     return this->age;
 }
-void Patient::setAge(int newAge) {
-    this->age=newAge;
+void Patient::setAge(int newAge)
+{
+    this->age = newAge;
 }
 
-string Patient::getComplaint() const {
+string Patient::getComplaint() const
+{
     return this->complaint;
 }
-void Patient::setComplaint(int newComplaint) {
+void Patient::setComplaint(int newComplaint)
+{
     this->complaint = newComplaint;
 }
 
-int Patient::getPriority() const {
+string Patient::getMedicalRecord() const
+{
+    return this->medicalRecord;
+}
+
+void Patient::setMedicalRecord(int newMedicalRecord)
+{
+    this->medicalRecord = newMedicalRecord;
+}
+
+int Patient::getPriority() const
+{
     return this->priority;
 }
-void Patient::setPriority(int newPriority) {
+void Patient::setPriority(int newPriority)
+{
     this->priority = newPriority;
 }
 
-int Patient::getArrival() const {
+int Patient::getArrival() const
+{
     return this->arrival;
 }
-void Patient::setArrival(int newArrival) {
+void Patient::setArrival(int newArrival)
+{
     this->arrival = newArrival;
 }
 
-StageOfPatientCare Patient::getStatusPatient()
+string Patient::getStagePatient()
 {
-    return this->stagePatient;
+    switch (this->stagePatient)
+    {
+    case StageOfPatientCare::FILA_PRIORIDADE:
+        return "Paciente em Fila de Prioridade";
+    case StageOfPatientCare::DESISTENCIA:
+        return "Paciente desistente";
+    case StageOfPatientCare::EM_ATENDIMENTO:
+        return "Paciente em atendimento";
+    default:
+        return "Paciente perdido";
+    }
 }
 
-void Patient::setStatusPatient(StageOfPatientCare newStagePatient)
+void Patient::setStagePatient(StageOfPatientCare newStagePatient)
 {
     this->stagePatient = newStagePatient;
 }

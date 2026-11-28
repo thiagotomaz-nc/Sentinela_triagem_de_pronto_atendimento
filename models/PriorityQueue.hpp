@@ -3,21 +3,26 @@
 
 #include <list>
 #include "patient.hpp"
+#include <iostream>
+
+using namespace std;
+
+#define DEFAULT_SIZE 5
+#define DEFAULT_SIZE_INCREASE 5
 
 // fila de prioridade (heap de pacientes)
 
 class PriorityQueue
 {
 private:
-    Patient *pacientesPriority; // vtor de pacientes
-    int size;
-    int length;
+    Patient *priorityPatientArray; // estrutura de dados dinâmica do array de pacientes (ponteiro)
+    int size;                      // Tamanho do vetor
+    int length;                    // Comprimento da lista (numero de elementos armazenados)
 
 public:
-    PriorityQueue();
-    ~PriorityQueue();
+    PriorityQueue(int size = DEFAULT_SIZE);
 
-    bool RegisterArrival();
+    bool RegisterArrival(Patient patient);
     Patient consultNext();
     bool ReclassifyPatient();
     bool RegisterWithdrawal();
@@ -27,11 +32,18 @@ public:
     int getSize();
     void setLength(int newLength);
     int getLength();
+    bool isEmpty();
+
+    void resizePacientesPriority();
 
     void heapify();
     void heapifyUp();
     void heapifyDown();
     void priorityUpdate();
+
+    void showPatientsPriority();
+
+    ~PriorityQueue();
 };
 
 #endif
