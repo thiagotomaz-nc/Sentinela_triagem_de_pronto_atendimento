@@ -4,6 +4,7 @@
 using namespace std;
 
 #include <string>
+#include <iostream>
 #include "../enuns/enumStageOfPatientCare.h"
 
 // uma classe que representa um nó de produtos;
@@ -49,6 +50,8 @@ public:
 
     string getStagePatient();
     void setStagePatient(StageOfPatientCare newStagePatient);
+
+    void showPatient();
 
     ~Patient();
 };

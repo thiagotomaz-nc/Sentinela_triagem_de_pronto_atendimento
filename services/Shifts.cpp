@@ -5,16 +5,23 @@
 Shift::Shift()
 {
     this->shiftDate = time(0);
+    this->shiftName = "";
+    this->shiftClock = 0;
     this->shiftStartTime = 0;
     this->shiftEndTime = 360;
+    this->shiftStatus = false;
+    this->shiftReport = 0;
 }
 
 Shift::Shift(int shiftStartTime, int shiftEndTime)
 {
     this->shiftDate = time(0);
+    this->shiftName = "";
+    this->shiftClock = 0;
     this->shiftStartTime = shiftStartTime;
     this->shiftEndTime = shiftEndTime;
     this->shiftStatus = true;
+    this->shiftReport = 0;
 }
 
 void Shift::AdvanceClock(int minutes)
@@ -37,6 +44,15 @@ string Shift::getShiftDateBR()
     return "Data: "+ to_string(dia) + "-" + to_string(mes) +"-"+to_string(ano);
 }
 
+string Shift::getShiftName()
+{
+    return this->shiftName;
+}
+
+void Shift::setShiftName(string novoNome)
+{
+    this->shiftName = novoNome;
+}
 
 int Shift::getShiftStartTime()
 {
@@ -65,6 +81,8 @@ void Shift::generateReport()
 
 void Shift::shiftToStart()
 {
+    this->shiftDate = time(0);
+    this->shiftClock = 0;
     this->shiftStatus = true;
 }
 

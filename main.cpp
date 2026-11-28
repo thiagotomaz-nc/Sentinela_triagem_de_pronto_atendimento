@@ -6,14 +6,16 @@
 
 #include <iostream>
 #include <vector>
-#include "enuns/enumPriorityColorTime.h";
+#include "enuns/enumPriorityColorTime.h"
 
 using namespace std;
+
 // menus
 void menuShift(Shift *shift);
 
 // FUNCOES
 void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
+void registerShift(Shift *shift, int horarioInicio, int horarioFinal, string nameShift);
 
 // configurações
 void deleteTerminal();
@@ -39,9 +41,10 @@ int main()
         cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << endl;
         cout << "**********************************************************" << endl;
         cout << "1 - Plantao" << endl;
-        cout << "2 - Triagem Pacientes" << endl;
+        cout << "2 - Cadastro e Triagem de pacientes" << endl;
         cout << "3 - Fila de Espera" << endl;
         cout << "4 - Atendimento" << endl;
+        cout << "5 - Sair do sistema" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> response;
@@ -54,34 +57,15 @@ int main()
             menuShift(&shift);
             break;
         case 2:
+            patientRegistrationMenu(fila, shift, proximoId);
             break;
         case 3:
-            patientRegistrationMenu(fila, shift, proximoId);
             break;
         case 4:
             break;
         case 5:
-            break;
-        case 6:
-            break;
-        case 7:
-            break;
-        case 8:
-            break;
-        case 9:
-            fila.showPatientsPriority();
-            break;
-        case 10:
-            break;
-        case 11:
-            break;
-        case 12:
-            break;
-        case 13:
-            /* code */
             repeat = false;
             break;
-
         default:
             messagesErrorsWarning("Opcao invalida! Tente novamente.");
             continue;
@@ -100,24 +84,102 @@ void menuShift(Shift *shift)
     {
         cout << "\n SubMenu Plantao " << endl;
         cout << "-------------------------------------------------" << endl;
-        cout << "1 - Iniciar Plantao" << endl;
-        cout << "2 - Finalizar Plantao" << endl;
-        cout << "3 - Voltar ao menu anterior" << endl;
+        cout << "1 - Iniciar Plantao Padrao (0 a 360 minutos)" << endl;
+        cout << "2 - Iniciar Plantao Personalizado" << endl;
+        cout << "3 - Finalizar ultimo Plantao" << endl;
+        cout << "4 - Voltar ao menu anterior" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> option;
 
         deleteTerminal();
 
+        cout << "**********************************************************" << endl;
+        cout << "SubMenu - Cadastrar plantao" << endl;
+        cout << "**********************************************************" << endl;
+
         switch (option)
         {
         case 1:
-            /* logioca para cadastrar o plantao */
+        {
+            if (shift->getShiftStatus())
+            {
+                messagesErrorsWarning("Plantao (" + shift->getShiftName() + ") em andamento. Inicio plantao: [ " + to_string(shift->getShiftStartTime()) + " ] minutos - fim previsto: [ " + to_string(shift->getShiftEndTime()) + " ] minutos\nImpossivel iniciar outro plantao antes de encerrar o anterior.");
+                break;
+            }
+
+            // horarios de padrao
+            int horarioInicio = 0;
+            int horarioFim = 360;
+
+            string nomePlantao;
+
+            cout << "Nome do plantao: ";
+            getline(cin >> ws, nomePlantao);
+
+            if (nomePlantao.empty())
+            {
+                messagesErrorsWarning("O nome do plantao nao pode ficar vazio.");
+                break;
+            }
+
+            registerShift(shift, horarioInicio, horarioFim, nomePlantao);
+
+            deleteTerminal();
             break;
+        }
         case 2:
-            /* logica para fechar o plantao */
+        {
+            // horarios de padrao
+            int horarioInicio = 0;
+            int horarioFim = 0;
+
+            string nomePlantao;
+
+            if (shift->getShiftStatus())
+            {
+                messagesErrorsWarning("Plantao (" + shift->getShiftName() + ") em andamento. Impossivel iniciar outro.");
+                break;
+            }
+
+            cout << "Nome do plantao: ";
+            getline(cin >> ws, nomePlantao);
+
+            if (nomePlantao.empty())
+            {
+                messagesErrorsWarning("O nome do plantao nao pode ficar vazio.");
+                break;
+            }
+            cout << "Horario de inicio (em minutos): ";
+            cin >> horarioInicio;
+
+            cout << "Horario de fim (em minutos): ";
+            cin >> horarioFim;
+
+            if (horarioInicio < 0 || horarioFim <= horarioInicio) // verifica horarios validos
+            {
+                messagesErrorsWarning("Horarios invalidos. Informe minutos nao negativos e um fim posterior ao inicio.");
+                break;
+            }
+
+            registerShift(shift, horarioInicio, horarioFim, nomePlantao);
+            deleteTerminal();
+
             break;
+        }
         case 3:
+            deleteTerminal();
+            if (!shift->getShiftStatus())
+            {
+                messagesErrorsWarning("Nao ha plantao em andamento para finalizar.");
+                break;
+            }
+
+            shift->shiftClose();
+            messagesSucess("Plantao (" + shift->getShiftName() + ") finalizado.");
+            break;
+        case 4:
+            deleteTerminal();
             response = false;
             break;
 
@@ -126,6 +188,25 @@ void menuShift(Shift *shift)
         }
 
     } while (response);
+}
+
+void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameShift)
+{
+    char letra;
+
+    // sobrescreve os horarios
+    shift->setShiftStartTime(horarioInicio);
+    shift->setShiftEndTime(horarioFim);
+
+    shift->setShiftName(nameShift);
+    shift->shiftToStart();
+    messagesSucess(
+        "Plantao (" + shift->getShiftName() + ") iniciado com sucesso em " + shift->getShiftDateBR() +
+        ". Inicio: " + to_string(shift->getShiftStartTime()) +
+        " minutos; fim: " + to_string(shift->getShiftEndTime()) + " minutos.");
+
+    cout << "Tecle qualquer tecla para continuar...." << endl;
+    cin >> letra;
 }
 
 // =======================================================
@@ -141,16 +222,10 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
     menuDividers();
     do
     {
-        cout << "Menu - Cadastrar paciente" << endl;
+        cout << "SubMenu - Cadastrar paciente" << endl;
         cout << "**********************************************************" << endl;
         cout << "1 - Cadastrar paciente" << endl;
-        cout << "2 - " << endl;
-        cout << "3 - " << endl;
-        cout << "4 - " << endl;
-        cout << "5 - " << endl;
-        cout << "6 - " << endl;
-        cout << "7 - " << endl;
-        cout << "8 - Voltar ao menu principal" << endl;
+        cout << "2 - Voltar ao menu principal" << endl;
         cout << "---------------------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> responseMenuOrder;
@@ -162,15 +237,22 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
         {
         case 1:
         {
+            if (!shift.getShiftStatus()) // obrigatorio cadastrar um plantao para cadastrar paciente
+            {
+                messagesErrorsWarning("Nao ha plantao em andamento. Cadastre um Plantao abaixo antes de iniciar");
+                continue;
+            }
+
             cout << "**********************************************************" << endl;
             cout << "Menu - Dados do paciente" << endl;
             cout << "**********************************************************" << endl;
             string nome;
             string queixa;
             int idade;
+            cin.ignore();
 
             cout << "Nome: ";
-            cin >> nome;
+            getline(cin, nome);
 
             cout << "Idade: ";
             cin >> idade;
@@ -189,14 +271,14 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
                 idade,
                 queixa,
                 static_cast<int>(PriorityColorTime::AZUL),
-                0,                                     // para a chegada, no momento (implementar depois)
+                0, // para a chegada, no momento (implementar depois)
                 StageOfPatientCare::FILA_PRIORIDADE);
 
             paciente.setId(proximoId);
 
             fila.RegisterArrival(paciente);
 
-            messagesSucess("Pacinente " + paciente.getName() + " com prioridade " + paciente.showPriority() + " cadastrado com sucesso. Aguarde atendimento...");
+            messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
 
             proximoId++;
 
@@ -204,20 +286,6 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
             break;
         }
         case 2:
-            break;
-        case 3:
-            break;
-        case 4:
-            break;
-        case 5:
-
-            break;
-        case 6:
-            menuDividers();
-            break;
-        case 7:
-            break;
-        case 8:
             repeat = false;
             break;
         default:

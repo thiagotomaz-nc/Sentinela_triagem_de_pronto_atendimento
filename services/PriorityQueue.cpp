@@ -124,35 +124,19 @@ void PriorityQueue::showPatientsPriority()
         cout << "Nenhum Paciente na fila de prioridade" << endl;
         return;
     }
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  PRONTUARIO  |  ESTAGIO" << endl;
     for (size_t i = 0; i < this->length; i++)
     {
-        cout << "Id: " << this->priorityPatientArray[i].getId() << endl;
-        cout << "Nome: " << this->priorityPatientArray[i].getName() << endl;
-        cout << "Idade: " << this->priorityPatientArray[i].getAge() << endl;
-        cout << "Queixa : " << this->priorityPatientArray[i].getComplaint() << endl;
-        if (this->priorityPatientArray[i].getPriority() == -1) //pacientes sem prioridade definida
-        {
-            cout << "Prioridade: sem classificacao" << endl;
-        }
-        else //proxima implementação. pacientes com prioridade definida
-        {
-            cout << "Prioridade: " << this->priorityPatientArray[i].getPriority() << endl;
-        }
-        cout << "Chegada : " << this->priorityPatientArray[i].getArrival() << endl;
-        cout << "Medicamentos/prontuario : " << this->priorityPatientArray[i].getMedicalRecord() << endl;
-        cout << "Estagio: " << this->priorityPatientArray[i].getStagePatient() << endl;
-
-        cout << "\n-------------------------------------------------------------\n"
-             << endl;
+        this->priorityPatientArray[i].showPatient();
     }
 }
 
 PriorityQueue::~PriorityQueue()
 {
     if (!isEmpty())
-{
-    delete[] this->priorityPatientArray;
-    this->priorityPatientArray = nullptr;
+    {
+        delete[] this->priorityPatientArray;
+        this->priorityPatientArray = nullptr;
     }
     cout << "Fila de prioridade destruida com sucesso. Remetente: [ class PriorityQueue ]";
 }
