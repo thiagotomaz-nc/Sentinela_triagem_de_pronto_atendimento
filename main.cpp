@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <vector>
+#include "enuns/enumPriorityColorTime.h";
 
 using namespace std;
 // menus
@@ -187,8 +188,8 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
                 nome,
                 idade,
                 queixa,
-                5, // para sem classificação, no momento (implementar depois)
-                0, // para a chegada, no momento (implementar depois)
+                static_cast<int>(PriorityColorTime::AZUL),
+                0,                                     // para a chegada, no momento (implementar depois)
                 StageOfPatientCare::FILA_PRIORIDADE);
 
             paciente.setId(proximoId);

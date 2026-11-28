@@ -1,7 +1,98 @@
 #include "../models/QueuePatientCareHistory.hpp"
-#include <iostream>
-#include <iomanip>
 
+// implementação da classe QueuePatientCareHistory
+QueuePatientCareHistory::QueuePatientCareHistory()
+{
+    this->head = nullptr;
+    this->tail = nullptr;
+    this->noQueuePatientCareHistory = nullptr;
+    this->n_elements = 0;
+}
+int QueuePatientCareHistory::getN_elements()
+{
+    return this->n_elements;
+}
+void QueuePatientCareHistory::enqueue(Patient patient)
+{
 
-//implementação da classe QueuePatientCareHistory
- 
+    NoQueuePatientCareHistory *newNoQueuePatientCareHistory = new NoQueuePatientCareHistory();
+    newNoQueuePatientCareHistory->Patient = patient;
+    newNoQueuePatientCareHistory->nextHistoryPatient = nullptr; // inserção no final, o próximo sempre vai ser nulo
+
+    if (isEmpty())
+    {
+        this->tail = this->head = newNoQueuePatientCareHistory;
+        return;
+    }
+
+    this->tail->nextHistoryPatient = newNoQueuePatientCareHistory;
+    this->tail = newNoQueuePatientCareHistory;
+    this->n_elements++;
+}
+
+void QueuePatientCareHistory::dequeue()
+{
+    if (isEmpty())
+    {
+        cout << " HISTORICO VAZIO " << endl;
+        return;
+    }
+
+    NoQueuePatientCareHistory *temp = this->head;
+    this->head = this->head->nextHistoryPatient;
+    this->n_elements--;
+
+    if (this->head == nullptr)
+    {
+        this->tail = nullptr;
+    }
+
+    delete temp;
+}
+
+bool QueuePatientCareHistory::isEmpty()
+{
+    return this->head == nullptr;
+}
+
+Patient QueuePatientCareHistory::getPeek()
+{
+    return this->tail->Patient;
+}
+void QueuePatientCareHistory::showQueuePatientCareHistory()
+{
+    cout << "HISTORICO DOS PACIANTES" << endl;
+    NoQueuePatientCareHistory *aux = this->head;
+
+    if (!isEmpty())
+    {
+        do
+        {
+            cout << aux->Patient.getName() << endl;
+            aux = aux->nextHistoryPatient;
+
+        } while (aux != nullptr);
+
+        return;
+    }
+
+    cout << "Histórico vazio!"
+}
+
+QueuePatientCareHistory::~QueuePatientCareHistory()
+{
+
+    if (!isEmpty())
+    {
+        while (this->head != nullptr)
+        {
+            NoQueuePatientCareHistory *temp = this->head;
+            this->head = this->head->nextHistoryPatient;
+            delete temp;
+        }
+
+        this->noQueuePatientCareHistory = nullptr;
+
+        cout << "Historico destruido. Remetente: class [ QueuePatientCareHistory ]" << endl;
+    }
+}
