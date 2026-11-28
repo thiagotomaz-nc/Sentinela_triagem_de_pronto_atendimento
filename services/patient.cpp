@@ -67,6 +67,23 @@ int Patient::getPriority() const
 {
     return this->priority;
 }
+string Patient::showPriority()
+{
+    switch (this->priority)
+    {
+    case 1:
+       return "Emergencia";
+    case 2:
+    return "Muito Urgente";
+    case 3:
+    return "Urgente";
+    case 4:
+    return "Pouco urgente";
+    default:
+       return "Nao urgente";
+    }
+}
+
 void Patient::setPriority(int newPriority)
 {
     this->priority = newPriority;

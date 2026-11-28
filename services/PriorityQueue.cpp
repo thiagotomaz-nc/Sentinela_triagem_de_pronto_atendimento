@@ -116,6 +116,7 @@ void PriorityQueue::priorityUpdate()
 
 void PriorityQueue::showPatientsPriority()
 {
+    cout << "\n-------------------------------------------------------------" << endl;
     cout << "Pacientes na fila de prioridades" << endl;
     cout << "-------------------------------------------------------------" << endl;
     if (isEmpty())

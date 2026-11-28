@@ -25,7 +25,7 @@ int main()
     EmergencyCareUnit healthUnit;
     Shift shift;
     PriorityQueue fila;
-    int proximoId = 1; //atualizar conforme os cadastros
+    int proximoId = 1; // atualizar conforme os cadastros
 
     cout
         << endl;
@@ -130,6 +130,9 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
         {
         case 1:
         {
+            cout << "**********************************************************" << endl;
+            cout << "Menu - Dados do paciente" << endl;
+            cout << "**********************************************************" << endl;
             string nome;
             string queixa;
             int idade;
@@ -147,21 +150,24 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
             }
 
             cout << "Queixa: ";
-            getline(cin >> ws, queixa); //para palavras com espaçio, exemplo: dor de cabeça
+            getline(cin >> ws, queixa); // para palavras com espaço, exemplo: dor de cabeça
 
             Patient paciente(
                 nome,
                 idade,
                 queixa,
-                -1, //para sem classificação, no momento (implementar depois)
-                0, //para a chegada, no momento (implementar depois)
-                StageOfPatientCare::FILA_PRIORIDADE
-            );
+                5, // para sem classificação, no momento (implementar depois)
+                0, // para a chegada, no momento (implementar depois)
+                StageOfPatientCare::FILA_PRIORIDADE);
+
             paciente.setId(proximoId);
 
             fila.RegisterArrival(paciente);
-
+            cout << "\n***********************************************************" << endl;
+            cout << "Pacinente " << paciente.getName() << " com prioridade " << paciente.showPriority() << " cadastrado com sucesso. Aguarde atendimento..." << endl;
+            cout << "-------------------------------------------------------------" << endl;
             proximoId++;
+
             fila.showPatientsPriority();
             break;
         }

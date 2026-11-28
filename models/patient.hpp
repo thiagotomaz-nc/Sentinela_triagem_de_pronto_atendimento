@@ -41,6 +41,7 @@ public:
     void setMedicalRecord(string newMedicalRecord);
 
     int getPriority() const;
+    string showPriority();
     void setPriority(int newPriority);
 
     int getArrival() const;
