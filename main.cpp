@@ -127,130 +127,129 @@ void menuShift(Shift *shift)
     } while (response);
 }
 
+// =======================================================
+// MENU CADASTRAR patient
+// =======================================================
+// Menu de gerenciamento dos pedidos
+void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
+{
 
-    // =======================================================
-    // MENU CADASTRAR patient
-    // =======================================================
-    // Menu de gerenciamento dos pedidos
-    void patientRegistrationMenu(PriorityQueue & fila, Shift & shift, int &proximoId)
+    int responseMenuOrder = 0;
+    bool repeat = true;
+
+    menuDividers();
+    do
     {
+        cout << "Menu - Cadastrar paciente" << endl;
+        cout << "**********************************************************" << endl;
+        cout << "1 - Cadastrar paciente" << endl;
+        cout << "2 - " << endl;
+        cout << "3 - " << endl;
+        cout << "4 - " << endl;
+        cout << "5 - " << endl;
+        cout << "6 - " << endl;
+        cout << "7 - " << endl;
+        cout << "8 - Voltar ao menu principal" << endl;
+        cout << "---------------------------------------------------------" << endl;
+        cout << "\nDigite a opcao desejada: ";
+        cin >> responseMenuOrder;
+        cout << "---------------------------------------------------------" << endl;
 
-        int responseMenuOrder = 0;
-        bool repeat = true;
+        deleteTerminal();
 
-        menuDividers();
-        do
+        switch (responseMenuOrder)
         {
-            cout << "Menu - Cadastrar paciente" << endl;
+        case 1:
+        {
             cout << "**********************************************************" << endl;
-            cout << "1 - Cadastrar paciente" << endl;
-            cout << "2 - " << endl;
-            cout << "3 - " << endl;
-            cout << "4 - " << endl;
-            cout << "5 - " << endl;
-            cout << "6 - " << endl;
-            cout << "7 - " << endl;
-            cout << "8 - Voltar ao menu principal" << endl;
-            cout << "---------------------------------------------------------" << endl;
-            cout << "\nDigite a opcao desejada: ";
-            cin >> responseMenuOrder;
-            cout << "---------------------------------------------------------" << endl;
+            cout << "Menu - Dados do paciente" << endl;
+            cout << "**********************************************************" << endl;
+            string nome;
+            string queixa;
+            int idade;
 
-            deleteTerminal();
+            cout << "Nome: ";
+            cin >> nome;
 
-            switch (responseMenuOrder)
+            cout << "Idade: ";
+            cin >> idade;
+
+            if (idade <= 0)
             {
-            case 1:
-            {
-                cout << "**********************************************************" << endl;
-                cout << "Menu - Dados do paciente" << endl;
-                cout << "**********************************************************" << endl;
-                string nome;
-                string queixa;
-                int idade;
-
-                cout << "Nome: ";
-                cin >> nome;
-
-                cout << "Idade: ";
-                cin >> idade;
-
-                if (idade <= 0)
-                {
-                    messagesErrorsWarning("Idade invalida.");
-                    break;
-                }
-
-                cout << "Queixa: ";
-                getline(cin >> ws, queixa); // para palavras com espaço, exemplo: dor de cabeça
-
-                Patient paciente(
-                    nome,
-                    idade,
-                    queixa,
-                    5, // para sem classificação, no momento (implementar depois)
-                    0, // para a chegada, no momento (implementar depois)
-                    StageOfPatientCare::FILA_PRIORIDADE);
-
-                paciente.setId(proximoId);
-
-                fila.RegisterArrival(paciente);
-                cout << "\n***********************************************************" << endl;
-                cout << "Pacinente " << paciente.getName() << " com prioridade " << paciente.showPriority() << " cadastrado com sucesso. Aguarde atendimento..." << endl;
-                cout << "-------------------------------------------------------------" << endl;
-                proximoId++;
-
-                fila.showPatientsPriority();
+                messagesErrorsWarning("Idade invalida.");
                 break;
             }
-            case 2:
-                break;
-            case 3:
-                break;
-            case 4:
-                break;
-            case 5:
 
-                break;
-            case 6:
-                menuDividers();
-                break;
-            case 7:
-                break;
-            case 8:
-                repeat = false;
-                break;
-            default:
-                messagesErrorsWarning("Opção invalida, tente novamente!");
-                break;
-            }
-        } while (repeat);
-    }
+            cout << "Queixa: ";
+            getline(cin >> ws, queixa); // para palavras com espaço, exemplo: dor de cabeça
 
-    // =======================================================
-    // CONFIGURÇÕES
-    // =======================================================
-    void menuDividers()
-    {
-        cout << "------------------------------------------------------------------" << endl;
-        cout << endl;
-    }
+            Patient paciente(
+                nome,
+                idade,
+                queixa,
+                5, // para sem classificação, no momento (implementar depois)
+                0, // para a chegada, no momento (implementar depois)
+                StageOfPatientCare::FILA_PRIORIDADE);
 
-    void deleteTerminal()
-    {
-        system("cls");
-    }
+            paciente.setId(proximoId);
 
-    void messagesSucess(string messsage)
-    {
-        cout << "\n---------------------------------------------------------\n";
-        cout << messsage << "\n";
-        cout << "---------------------------------------------------------\n\n";
-    }
+            fila.RegisterArrival(paciente);
 
-    void messagesErrorsWarning(string messsage)
-    {
-        cout << "\n<>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<>\n";
-        cout << messsage << "\n";
-        cout << "<>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<>\n\n";
-    }
+            messagesSucess("Pacinente " + paciente.getName() + " com prioridade " + paciente.showPriority() + " cadastrado com sucesso. Aguarde atendimento...");
+
+            proximoId++;
+
+            fila.showPatientsPriority();
+            break;
+        }
+        case 2:
+            break;
+        case 3:
+            break;
+        case 4:
+            break;
+        case 5:
+
+            break;
+        case 6:
+            menuDividers();
+            break;
+        case 7:
+            break;
+        case 8:
+            repeat = false;
+            break;
+        default:
+            messagesErrorsWarning("Opção invalida, tente novamente!");
+            break;
+        }
+    } while (repeat);
+}
+
+// =======================================================
+// CONFIGURÇÕES
+// =======================================================
+void menuDividers()
+{
+    cout << "------------------------------------------------------------------" << endl;
+    cout << endl;
+}
+
+void deleteTerminal()
+{
+    system("cls");
+}
+
+void messagesSucess(string messsage)
+{
+    cout << "\n---------------------------------------------------------\n";
+    cout << messsage << "\n";
+    cout << "---------------------------------------------------------\n\n";
+}
+
+void messagesErrorsWarning(string messsage)
+{
+    cout << "\n<>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<>\n";
+    cout << messsage << "\n";
+    cout << "<>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<><>-_-<>\n\n";
+}
