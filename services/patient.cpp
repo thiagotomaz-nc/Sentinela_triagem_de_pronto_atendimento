@@ -11,6 +11,7 @@ Patient::Patient(const string &name, int age, const string &complaint, int prior
     this->name = name;
     this->age = age;
     this->complaint = complaint;
+    this->priority = priority;
     this->arrival = arrival;
     this->stagePatient = statusPatient;
 }
@@ -47,7 +48,7 @@ string Patient::getComplaint() const
 {
     return this->complaint;
 }
-void Patient::setComplaint(int newComplaint)
+void Patient::setComplaint(string newComplaint)
 {
     this->complaint = newComplaint;
 }
@@ -57,7 +58,7 @@ string Patient::getMedicalRecord() const
     return this->medicalRecord;
 }
 
-void Patient::setMedicalRecord(int newMedicalRecord)
+void Patient::setMedicalRecord(string newMedicalRecord) // string tambem, eu acho
 {
     this->medicalRecord = newMedicalRecord;
 }

@@ -35,10 +35,10 @@ public:
     void setAge(int newAge);
 
     string getComplaint() const;
-    void setComplaint(int newComplaint);
+    void setComplaint(string newComplaint);
 
     string getMedicalRecord() const;
-    void setMedicalRecord(int newMedicalRecord);
+    void setMedicalRecord(string newMedicalRecord);
 
     int getPriority() const;
     void setPriority(int newPriority);

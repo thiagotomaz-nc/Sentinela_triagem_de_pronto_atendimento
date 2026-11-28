@@ -2,6 +2,7 @@
 #include "models/Shifts.hpp"
 #include "models/MedicalCare.hpp"
 #include "models/patient.hpp"
+#include "models/PriorityQueue.hpp"
 
 #include <iostream>
 #include <vector>
@@ -9,7 +10,7 @@
 using namespace std;
 
 // FUNCOES
-void patientRegistrationMenu();
+void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
 
 // configurações
 void deleteTerminal();
@@ -23,6 +24,8 @@ int main()
     int response = 0;
     EmergencyCareUnit healthUnit;
     Shift shift;
+    PriorityQueue fila;
+    int proximoId = 1; //atualizar conforme os cadastros
 
     cout
         << endl;
@@ -58,6 +61,7 @@ int main()
         case 2:
             break;
         case 3:
+            patientRegistrationMenu(fila, shift, proximoId);
             break;
         case 4:
             break;
@@ -70,6 +74,7 @@ int main()
         case 8:
             break;
         case 9:
+            fila.showPatientsPriority();
             break;
         case 10:
             break;
@@ -95,7 +100,7 @@ int main()
 // MENU CADASTRAR patient
 // =======================================================
 // Menu de gerenciamento dos pedidos
-void patientRegistrationMenu()
+void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 {
 
     int responseMenuOrder = 0;
@@ -106,14 +111,14 @@ void patientRegistrationMenu()
     {
         cout << "Menu - Cadastrar paciente" << endl;
         cout << "**********************************************************" << endl;
-        cout << "1 - " << endl;
+        cout << "1 - Cadastrar paciente" << endl;
         cout << "2 - " << endl;
         cout << "3 - " << endl;
         cout << "4 - " << endl;
         cout << "5 - " << endl;
         cout << "6 - " << endl;
         cout << "7 - " << endl;
-        cout << "8 - " << endl;
+        cout << "8 - Voltar ao menu principal" << endl;
         cout << "---------------------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> responseMenuOrder;
@@ -124,7 +129,42 @@ void patientRegistrationMenu()
         switch (responseMenuOrder)
         {
         case 1:
+        {
+            string nome;
+            string queixa;
+            int idade;
+
+            cout << "Nome: ";
+            cin >> nome;
+
+            cout << "Idade: ";
+            cin >> idade;
+
+            if (idade <= 0)
+            {
+                messagesErrorsWarning("Idade invalida.");
+                break;
+            }
+
+            cout << "Queixa: ";
+            getline(cin >> ws, queixa); //para palavras com espaçio, exemplo: dor de cabeça
+
+            Patient paciente(
+                nome,
+                idade,
+                queixa,
+                -1, //para sem classificação, no momento (implementar depois)
+                0, //para a chegada, no momento (implementar depois)
+                StageOfPatientCare::FILA_PRIORIDADE
+            );
+            paciente.setId(proximoId);
+
+            fila.RegisterArrival(paciente);
+
+            proximoId++;
+            fila.showPatientsPriority();
             break;
+        }
         case 2:
             break;
         case 3:
