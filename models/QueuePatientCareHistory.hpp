@@ -1,39 +1,40 @@
 #ifndef _QueuePatientCareHistory_HPP_
 #define _QueuePatientCareHistory_HPP_
 
-    #include "patient.hpp"
-    #include <iostream>
+#include "patient.hpp"
+#include <iostream>
 
-    using namespace std;
+using namespace std;
 
-    typedef struct NoQueuePatientCareHistory
-    {
-        Patient Patient;
-        NoQueuePatientCareHistory *nextHistoryPatient;
-    } NoQueuePatientCareHistory;
+typedef struct NoQueuePatientCareHistory
+{
+    Patient patient;
+    NoQueuePatientCareHistory *nextHistoryPatient;
+} NoQueuePatientCareHistory;
 
-    class QueuePatientCareHistory
-    {
+class QueuePatientCareHistory
+{
 
-    private:
-        NoQueuePatientCareHistory *head;
-        NoQueuePatientCareHistory *tail;
-        NoQueuePatientCareHistory *noQueuePatientCareHistory;
+private:
+    NoQueuePatientCareHistory *head;
+    NoQueuePatientCareHistory *tail;
+    NoQueuePatientCareHistory *noQueuePatientCareHistory;
 
     int n_elements;
 
-    public:
-        QueuePatientCareHistory();
+public:
+    QueuePatientCareHistory();
 
-        void enqueue(Patient patient);
-        void dequeue();
-        bool isEmpty();
-        int getN_elements();
+    void enqueue(Patient patient);
+    void dequeue();
+    bool isEmpty();
+    int getN_elements();
 
-        Patient getPeek();
-        void showQueuePatientCareHistory();
+    Patient getPeek();
+    Patient * getPatient();
+    void showQueuePatientCareHistory();
 
-        ~QueuePatientCareHistory();
-    };
+    ~QueuePatientCareHistory();
+};
 
 #endif

@@ -16,7 +16,7 @@ void QueuePatientCareHistory::enqueue(Patient patient)
 {
 
     NoQueuePatientCareHistory *newNoQueuePatientCareHistory = new NoQueuePatientCareHistory();
-    newNoQueuePatientCareHistory->Patient = patient;
+    newNoQueuePatientCareHistory->patient = patient;
     newNoQueuePatientCareHistory->nextHistoryPatient = nullptr; // inserção no final, o próximo sempre vai ser nulo
 
     if (isEmpty())
@@ -57,7 +57,11 @@ bool QueuePatientCareHistory::isEmpty()
 
 Patient QueuePatientCareHistory::getPeek()
 {
-    return this->tail->Patient;
+    return this->tail->patient;
+}
+Patient *QueuePatientCareHistory::getPatient()
+{
+    return &this->tail->patient;
 }
 
 void QueuePatientCareHistory::showQueuePatientCareHistory()
@@ -69,7 +73,7 @@ void QueuePatientCareHistory::showQueuePatientCareHistory()
     {
         do
         {
-            cout << aux->Patient.getName() << endl;
+            cout << aux->patient.getName() << endl;
             aux = aux->nextHistoryPatient;
 
         } while (aux != nullptr);

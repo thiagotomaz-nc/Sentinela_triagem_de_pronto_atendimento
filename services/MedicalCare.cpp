@@ -8,16 +8,30 @@ MedicalCare::MedicalCare()
     // e que vai gerar o historico de atendimento do cliente
 }
 
-void MedicalCare::callTheNextPatient()
+void MedicalCare::callTheNextPatient(Patient *patient)
 {
-    // verificar se na fila de prioridde existe paciente, qual o paciente, pega a referencia;
-    // adicionar na lista de ponteiros dos pacientes
-    // adicionar no historico dos pacientes
+    this->listOfPatientsEncounters.push_back(patient);
 }
 
-bool MedicalCare::concludeHospitalEncounter(string medicalReport)
+int MedicalCare::indexPatientInList(int idPatient)
+{
+}
+bool MedicalCare::concludeHospitalEncounter(string medicalReport, Patient *patient)
 {
     // atribuir ao paciente tal, os medicamentos
+    patient->setMedicalRecord(medicalReport);
+
+    for (Patient *patient : this->listOfPatientsEncounters)
+    {
+
+        if (patient->getId() == patient->getId())
+        {
+            this->listOfPatientsEncounters.remove(patient);
+            // erase -> remove pelo indice
+            //  this->listOfPatientsEncounters.erase(indice);
+            return true;
+        }
+    }
 }
 
 MedicalCare::~MedicalCare()

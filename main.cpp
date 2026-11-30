@@ -3,6 +3,8 @@
 #include "models/MedicalCare.hpp"
 #include "models/patient.hpp"
 #include "models/PriorityQueue.hpp"
+#include "models/QueuePatientCareHistory.hpp"
+#include "models/LinkedListDropOutPatient.hpp"
 
 #include <iostream>
 #include <vector>
@@ -12,6 +14,7 @@ using namespace std;
 
 // menus
 void menuShift(Shift *shift);
+void menuMedicalCare(Shift *shift, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
 
 // FUNCOES
 void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
@@ -30,6 +33,8 @@ int main()
     EmergencyCareUnit healthUnit;
     Shift shift;
     PriorityQueue fila;
+    MedicalCare medicalCare;
+    QueuePatientCareHistory queuePatientCareHistory;
     int proximoId = 1; // atualizar conforme os cadastros
 
     cout
@@ -63,27 +68,8 @@ int main()
             fila.showPatientsPriority();
             break;
         case 4:
-        {
-            if (fila.isEmpty())
-            {
-                messagesErrorsWarning("Nao ha pacientes aguardando atendimento.");
-                break;
-            }
-
-            Patient pacienteChamado = fila.consultNext();
-            pacienteChamado.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
-
-            if (fila.RegisterWithdrawal())
-            {
-                cout << "\n---------------------------------------------------------\n";
-                cout << "Paciente chamado: " << pacienteChamado.getName()
-                     << " | ID: " << pacienteChamado.getId()
-                     << " | Prioridade: " << pacienteChamado.showPriority() << "\n";
-                cout << "Status: Em atendimento\n";
-                cout << "---------------------------------------------------------\n\n";
-            }
+            menuMedicalCare(&shift, &fila, &medicalCare, &queuePatientCareHistory);
             break;
-        }
         case 5:
             repeat = false;
             break;
@@ -95,7 +81,9 @@ int main()
 
     return 0;
 }
-
+// =======================================================
+// MENU CADASTRAR plantões
+// =======================================================
 void menuShift(Shift *shift)
 {
     bool response = true;
@@ -231,9 +219,77 @@ void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameS
 }
 
 // =======================================================
+// MENU ATENDIMENTOS
+// =======================================================
+void menuMedicalCare(Shift *shift, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory)
+{
+    // criar um order, através dos produtos, podendo inclusive cadastrar novos produtos, editar, excluir (desativas), consultar
+    bool repeat = true;
+    int response = 0;
+
+    do
+    {
+        cout << "\n MSubMenu Atendimento " << endl;
+        cout << "**********************************************************" << endl;
+        cout << "1 - Chamar o proximo" << endl;
+        cout << "2 - Finalizar atendimento" << endl;
+        cout << "3 - Exibir pacientes em atendimento" << endl;
+        cout << "4 - Voltar ao menu anterior" << endl;
+        cout << "----------------------------------------------" << endl;
+        cout << "\nDigite a opcao desejada: ";
+        cin >> response;
+
+        deleteTerminal();
+
+        switch (response)
+        {
+        case 1:
+        {
+            if (priorityQueue->isEmpty())
+            {
+                messagesErrorsWarning("Nao ha pacientes aguardando atendimento.");
+                break;
+            }
+
+            Patient pacienteChamado = priorityQueue->consultNext();
+            pacienteChamado.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
+
+            if (priorityQueue->removePatient())
+            {
+                queuePatientCareHistory->enqueue(pacienteChamado);
+
+                medicalCare->callTheNextPatient(queuePatientCareHistory->getPatient()); // Referencia o original
+                cout
+                    << "\n---------------------------------------------------------\n";
+                cout << "Paciente chamado: " << pacienteChamado.getName()
+                     << " | ID: " << pacienteChamado.getId()
+                     << " | Prioridade: " << pacienteChamado.showPriority() << "\n";
+                cout << "Status: Em atendimento\n";
+                cout << "---------------------------------------------------------\n\n";
+            }
+            else
+            {
+                cerr << "Erro eo tentar remover o paciente da fila de pioridades;" << endl;
+            }
+
+            break;
+        }
+        case 2:
+            break;
+        case 3:
+            break;
+        case 4:
+            repeat = false;
+            break;
+        default:
+            messagesErrorsWarning("Opcao invalida! Tente novamente.");
+            continue;
+        }
+    } while (repeat);
+}
+// =======================================================
 // MENU CADASTRAR patient
 // =======================================================
-// Menu de gerenciamento dos pedidos
 void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 {
 
@@ -271,6 +327,7 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
             string queixa;
             int idade;
             int prioridade;
+
             cin.ignore();
 
             cout << "Nome: ";
@@ -286,31 +343,34 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
             }
             cin.ignore();
             cout << "Queixa: ";
-            getline(cin , queixa); // para palavras com espaço, exemplo: dor de cabeça
+            getline(cin, queixa); // para palavras com espaço, exemplo: dor de cabeça
 
             while (true)
             {
                 cout << "---------------------------------------------- " << endl;
                 cout << "Lista de prioridades: " << endl;
-                cout << "1 - Emergência [Vermelho]" << endl;
+                cout << "1 - Emergencia [Vermelho]" << endl;
                 cout << "2 - Muito urgente [Laranja] " << endl;
                 cout << "3 - Urgente [Amarelo]" << endl;
                 cout << "4 - Pouco urgente [Verde] " << endl;
-                cout << "5 - Não urgente [Azul]" << endl;
+                cout << "5 - Nao urgente [Azul]" << endl;
                 cout << "---------------------------------------------- " << endl;
                 cout << "informe a prioridade do paciente: ";
                 cin >> prioridade;
 
-               if (prioridade > 0 && prioridade < 6){
+                if (prioridade > 0 && prioridade < 6)
+                {
                     break;
-               }else{
-                messagesErrorsWarning("A prioridade deve esta entre 0 e 5.");
-               }
+                }
+                else
+                {
+                    messagesErrorsWarning("A prioridade deve esta entre 0 e 5.");
+                }
             }
 
             // para palavras com espaço, exemplo: dor de cabeça
             Patient paciente(
-               proximoId,
+                proximoId,
                 nome,
                 idade,
                 queixa,
@@ -341,7 +401,6 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 // =======================================================
 // CADASTROS PADRÕES
 // =======================================================
-
 
 // =======================================================
 // CONFIGURaÇÕES

@@ -22,12 +22,13 @@ private:
 
 public:
     PriorityQueue(int size = DEFAULT_SIZE);
-
     bool RegisterArrival(Patient patient);
     Patient consultNext();
     bool ReclassifyPatient();
     bool RegisterWithdrawal(); // Registrar Desistencia
     void ListWaitingQueue(); // Listar Fila de Espera
+
+    bool removePatient();
 
     void setSize(int newSize);
     int getSize();

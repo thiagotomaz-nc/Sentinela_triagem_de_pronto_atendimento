@@ -41,7 +41,7 @@ bool PriorityQueue::ReclassifyPatient()
     // TODO
 }
 
-// metodo responsavel por Registrar Desistencia, remove da fila e adiciona na fila de desistencia;
+// metodo responsavel por Registrar Desistencia, REMNOVE do HEAP, adiciona na fila de desistencia;
 bool PriorityQueue::RegisterWithdrawal()
 {
     if (isEmpty())
@@ -58,6 +58,24 @@ bool PriorityQueue::RegisterWithdrawal()
     return true;
 }
 
+// Reponsavel por remover o primeiro paciente do HEAP
+bool PriorityQueue::removePatient()
+{
+    if (isEmpty()){
+        cout << "Nenhum paciente na fila de prioridade"<<endl;
+        return false;
+    }
+
+    for (int i = 0; i < this->length - 1; i++) // remove o primeiro e desloca os outros pra frente
+    {
+        this->priorityPatientArray[i] = this->priorityPatientArray[i + 1];
+    }
+
+    this->length--;
+
+    return true;
+}
+
 // exibe todos os pacientes aguardando, na ordem em que seriam
 //chamados, sem destruir o Heap.Sugestão : copiar o Heap e remover da cópia até esvaziá - la.
 void PriorityQueue::ListWaitingQueue()
@@ -67,7 +85,7 @@ void PriorityQueue::ListWaitingQueue()
     cout << "-------------------------------------------------------------" << endl;
     if (isEmpty())
     {
-        cout << "Nenhum Paciente na fila de prioridade" << endl;
+        cout << "Nenhum Paciente na fila de prioridade" << this->length<<  endl;
         return;
     }
 
@@ -118,7 +136,7 @@ int PriorityQueue::getLength()
 }
 bool PriorityQueue::isEmpty()
 {
-    return this->length < 0;
+    return this->length < 1;
 }
 
 void PriorityQueue::resizePacientesPriority()
