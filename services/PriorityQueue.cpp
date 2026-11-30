@@ -23,7 +23,7 @@ bool PriorityQueue::RegisterArrival(Patient patient)
         resizePacientesPriority();
     }
 
-    this->priorityPatientArray[this->length++] = patient;
+    this->priorityPatientArray[headHeap()] = patient;
     return true;
 }
 Patient PriorityQueue::consultNext()
@@ -158,6 +158,12 @@ void PriorityQueue::resizePacientesPriority()
 
     this->priorityPatientArray = newArrayPriorityPatient;
     this->arrayPositionId = newArrayPositionId;
+}
+
+int PriorityQueue::headHeap()
+{
+    return (this->length-1) / 2;
+
 }
 
 void PriorityQueue::heapify()

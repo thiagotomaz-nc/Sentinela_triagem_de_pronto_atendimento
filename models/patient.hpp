@@ -19,6 +19,8 @@ private:
     string complaint;
     int priority;
     int arrival;
+    int timeReclassification;
+    int timeMedicalCare;
     string medicalRecord;
     StageOfPatientCare stagePatient;
 

@@ -38,6 +38,7 @@ public:
 
     void resizePacientesPriority();
 
+    int headHeap();
     void heapify();
     void heapifyUp();
     void heapifyDown();
