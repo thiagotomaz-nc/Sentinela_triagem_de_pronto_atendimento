@@ -12,7 +12,7 @@ typedef struct NoQueueAction
 {
     Patient Patient;
     NoQueueAction *nextNoAction;
-};
+} NoQueueAction;
 
 // unidade de saude
 class LinkedListDropOutPatient

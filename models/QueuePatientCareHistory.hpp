@@ -10,7 +10,7 @@
     {
         Patient Patient;
         NoQueuePatientCareHistory *nextHistoryPatient;
-    };
+    } NoQueuePatientCareHistory;
 
     class QueuePatientCareHistory
     {

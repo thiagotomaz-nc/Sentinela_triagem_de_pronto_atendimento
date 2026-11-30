@@ -317,7 +317,12 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 }
 
 // =======================================================
-// CONFIGURÇÕES
+// CADASTROS PADRÕES
+// =======================================================
+
+
+// =======================================================
+// CONFIGURaÇÕES
 // =======================================================
 void menuDividers()
 {

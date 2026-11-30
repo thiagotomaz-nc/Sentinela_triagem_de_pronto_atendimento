@@ -140,6 +140,7 @@ void PriorityQueue::showPatientsPriority()
     {
         this->priorityPatientArray[i].showPatient();
     }
+    cout << endl;
 }
 
 PriorityQueue::~PriorityQueue()

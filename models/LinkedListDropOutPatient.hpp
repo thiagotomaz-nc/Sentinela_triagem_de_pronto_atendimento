@@ -12,7 +12,7 @@ typedef struct NoLinkedListDropOutPatient
 {
     Patient Patient;
     NoLinkedListDropOutPatient *nextNoLinkedListDropOutPatient;
-};
+} NoLinkedListDropOutPatient;
 
 // lista Encadeada Cadastro Desistentes
 class LinkedListDropOutPatient
