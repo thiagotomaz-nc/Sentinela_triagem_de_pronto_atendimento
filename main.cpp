@@ -60,9 +60,30 @@ int main()
             patientRegistrationMenu(fila, shift, proximoId);
             break;
         case 3:
+            fila.showPatientsPriority();
             break;
         case 4:
+        {
+            if (fila.isEmpty())
+            {
+                messagesErrorsWarning("Nao ha pacientes aguardando atendimento.");
+                break;
+            }
+
+            Patient pacienteChamado = fila.consultNext();
+            pacienteChamado.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
+
+            if (fila.RegisterWithdrawal())
+            {
+                cout << "\n---------------------------------------------------------\n";
+                cout << "Paciente chamado: " << pacienteChamado.getName()
+                     << " | ID: " << pacienteChamado.getId()
+                     << " | Prioridade: " << pacienteChamado.showPriority() << "\n";
+                cout << "Status: Em atendimento\n";
+                cout << "---------------------------------------------------------\n\n";
+            }
             break;
+        }
         case 5:
             repeat = false;
             break;

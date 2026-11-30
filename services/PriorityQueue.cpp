@@ -29,7 +29,7 @@ Patient PriorityQueue::consultNext()
 {
     if (isEmpty())
     {
-        // verificar o retorno aqui
+        return Patient();
     }
 
     return this->priorityPatientArray[0];
@@ -42,7 +42,18 @@ bool PriorityQueue::ReclassifyPatient()
 
 bool PriorityQueue::RegisterWithdrawal()
 {
-    // TODO
+    if (isEmpty())
+    {
+        return false;
+    }
+
+    for (int i = 0; i < this->length - 1; i++) //remove o primeiro e desloca os outros pra frente
+    {
+        this->priorityPatientArray[i] = this->priorityPatientArray[i + 1];
+    }
+
+    this->length--;
+    return true;
 }
 
 list<PriorityQueue> PriorityQueue::ListWaitingQueue()
@@ -133,7 +144,7 @@ void PriorityQueue::showPatientsPriority()
 
 PriorityQueue::~PriorityQueue()
 {
-    if (!isEmpty())
+    if (this->priorityPatientArray != nullptr)
     {
         delete[] this->priorityPatientArray;
         this->priorityPatientArray = nullptr;
