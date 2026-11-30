@@ -26,10 +26,12 @@ public:
     LinkedListDropOutPatient();
 
     void insertLinkedListDropOutPatient(Patient patient);
-    Patient searchLinkedListDropOutPatientName(string namePatient);
+    int searchLinkedListDropOutPatientName(string namePatient);
     Patient searchLinkedListDropOutPatientId(int idPatient);
-    bool removeLinkedListDropOutPatientPatient(int idPatient);
+    bool removeLinkedListDropOutPatient(int idPatient);
     bool isEmpty();
+
+    void showLinkedListDropOutAllPatients();
 
     ~LinkedListDropOutPatient();
 };

@@ -23,14 +23,37 @@ bool LinkedListDropOutPatient::isEmpty()
     return this->head == nullptr;
 }
 
-Patient LinkedListDropOutPatient::searchLinkedListDropOutPatientName(string namePatient) {
-    //TODO fazer a pesquisa por nome e retornar o cliente
+int LinkedListDropOutPatient::searchLinkedListDropOutPatientName(string namePatient)
+{
+    // TODO fazer a pesquisa por nome e retornar o id do paciente;
 }
-Patient LinkedListDropOutPatient::searchLinkedListDropOutPatientId(int idPatient) {
-    //TODO realizar a pesquisa pelo id e retornar o cliente
+Patient LinkedListDropOutPatient::searchLinkedListDropOutPatientId(int idPatient)
+{
+    // TODO realizar a pesquisa pelo id e retornar o cliente
 }
-bool LinkedListDropOutPatient::removeLinkedListDropOutPatientPatient(int idPatient) {
-    //TODO remover pelo id e retornar verdadeiro ou falso
+bool LinkedListDropOutPatient::removeLinkedListDropOutPatient(int idPatient)
+{
+    // TODO remover pelo id e retornar verdadeiro ou falso
+}
+
+void LinkedListDropOutPatient::showLinkedListDropOutAllPatients()
+{
+    cout << "\n-------------------------------------------------------------" << endl;
+    cout << "Lista de Pacientes Desistentes" << endl;
+    cout << "-------------------------------------------------------------" << endl;
+    if (isEmpty()){
+        cout << "Nenhum paciente na lista de desistente..."<< endl;
+        return;
+    }
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  PRONTUARIO  |  ESTAGIO" << endl;
+    NoLinkedListDropOutPatient * aux = this->head;
+
+    while (aux!=nullptr)
+    {
+        aux->Patient.showPatient();
+        aux = aux->nextNoLinkedListDropOutPatient;
+    }
+    cout << endl;
 }
 
 LinkedListDropOutPatient::~LinkedListDropOutPatient()

@@ -24,7 +24,7 @@ private:
 
 public:
     Patient();                                                                                                                  // construtor vazio;
-    Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient); // Item(const Item& copyItem); // construtor parametrizado
+    Patient(int id, const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient); // Item(const Item& copyItem); // construtor parametrizado
 
     int getId() const;
     void setId(int newId);

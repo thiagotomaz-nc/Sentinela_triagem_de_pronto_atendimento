@@ -270,6 +270,7 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
             string nome;
             string queixa;
             int idade;
+            int prioridade;
             cin.ignore();
 
             cout << "Nome: ";
@@ -283,19 +284,39 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
                 messagesErrorsWarning("Idade invalida.");
                 break;
             }
-
+            cin.ignore();
             cout << "Queixa: ";
-            getline(cin >> ws, queixa); // para palavras com espaço, exemplo: dor de cabeça
+            getline(cin , queixa); // para palavras com espaço, exemplo: dor de cabeça
 
+            while (true)
+            {
+                cout << "---------------------------------------------- " << endl;
+                cout << "Lista de prioridades: " << endl;
+                cout << "1 - Emergência [Vermelho]" << endl;
+                cout << "2 - Muito urgente [Laranja] " << endl;
+                cout << "3 - Urgente [Amarelo]" << endl;
+                cout << "4 - Pouco urgente [Verde] " << endl;
+                cout << "5 - Não urgente [Azul]" << endl;
+                cout << "---------------------------------------------- " << endl;
+                cout << "informe a prioridade do paciente: ";
+                cin >> prioridade;
+
+               if (prioridade > 0 && prioridade < 6){
+                    break;
+               }else{
+                messagesErrorsWarning("A prioridade deve esta entre 0 e 5.");
+               }
+            }
+
+            // para palavras com espaço, exemplo: dor de cabeça
             Patient paciente(
+               proximoId,
                 nome,
                 idade,
                 queixa,
-                static_cast<int>(PriorityColorTime::AZUL),
-                0, // para a chegada, no momento (implementar depois)
+                prioridade,
+                shift.getShiftClock(), // para a chegada, no momento (implementar depois)
                 StageOfPatientCare::FILA_PRIORIDADE);
-
-            paciente.setId(proximoId);
 
             fila.RegisterArrival(paciente);
 
@@ -303,6 +324,7 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 
             proximoId++;
 
+            shift.AdvanceClock(1);
             fila.showPatientsPriority();
             break;
         }

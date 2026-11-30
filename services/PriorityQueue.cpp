@@ -10,11 +10,12 @@ PriorityQueue::PriorityQueue(int size)
     }
 
     this->priorityPatientArray = new Patient[size];
+    this->arrayPositionId = new int[size];
     this->size = size;
     this->length = 0;
 }
 
-// metódo chamado para inserir um paciente na fila de prioridade
+// metódo chamado para inserir um paciente na fila de prioridaden pela chegada
 bool PriorityQueue::RegisterArrival(Patient patient)
 {
     if (this->length > this->size - 1)
@@ -40,6 +41,7 @@ bool PriorityQueue::ReclassifyPatient()
     // TODO
 }
 
+// metodo responsavel por Registrar Desistencia, remove da fila e adiciona na fila de desistencia;
 bool PriorityQueue::RegisterWithdrawal()
 {
     if (isEmpty())
@@ -56,8 +58,34 @@ bool PriorityQueue::RegisterWithdrawal()
     return true;
 }
 
-list<PriorityQueue> PriorityQueue::ListWaitingQueue()
+// exibe todos os pacientes aguardando, na ordem em que seriam
+//chamados, sem destruir o Heap.Sugestão : copiar o Heap e remover da cópia até esvaziá - la.
+void PriorityQueue::ListWaitingQueue()
 {
+    cout << "\n-------------------------------------------------------------" << endl;
+    cout << "Pacientes na fila de prioridades" << endl;
+    cout << "-------------------------------------------------------------" << endl;
+    if (isEmpty())
+    {
+        cout << "Nenhum Paciente na fila de prioridade" << endl;
+        return;
+    }
+
+    Patient *copyArray = new Patient[this->length];
+
+    for (size_t i = 0; i<this->length; i++){
+        copyArray[i] = this->priorityPatientArray[i];
+    }
+
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  PRONTUARIO  |  ESTAGIO" << endl;
+    for (size_t i = 0; i < this->length; i++)
+    {
+        copyArray[i].showPatient();
+    }
+    cout << endl;
+
+    delete[] copyArray;
+
     // TODO
 }
 
@@ -98,14 +126,19 @@ void PriorityQueue::resizePacientesPriority()
     this->size = this->size + DEFAULT_SIZE_INCREASE;
 
     Patient *newArrayPriorityPatient = new Patient[this->size];
+    int *newArrayPositionId = new int[this->size];
 
     for (size_t i = 0; i < this->length; i++)
     {
         newArrayPriorityPatient[i] = this->priorityPatientArray[i];
+        newArrayPositionId[i] = this->arrayPositionId[i];
     }
 
     delete[] this->priorityPatientArray;
+    delete[] this->arrayPositionId;
+
     this->priorityPatientArray = newArrayPriorityPatient;
+    this->arrayPositionId = newArrayPositionId;
 }
 
 void PriorityQueue::heapify()

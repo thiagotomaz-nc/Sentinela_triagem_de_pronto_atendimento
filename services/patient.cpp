@@ -5,9 +5,9 @@
 Patient::Patient() {}
 
 // Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient){} // construtor parametrizado
-Patient::Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient)
+Patient::Patient(int id, const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient)
 {
-    this->id = -1;
+    this->id = id;
     this->name = name;
     this->age = age;
     this->complaint = complaint;
