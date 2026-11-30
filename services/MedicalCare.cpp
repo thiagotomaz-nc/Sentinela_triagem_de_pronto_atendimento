@@ -13,9 +13,6 @@ void MedicalCare::callTheNextPatient(Patient *patient)
     this->listOfPatientsEncounters.push_back(patient);
 }
 
-int MedicalCare::indexPatientInList(int idPatient)
-{
-}
 bool MedicalCare::concludeHospitalEncounter(string medicalReport, Patient *patient)
 {
     // atribuir ao paciente tal, os medicamentos
@@ -32,6 +29,8 @@ bool MedicalCare::concludeHospitalEncounter(string medicalReport, Patient *patie
             return true;
         }
     }
+    
+    return false;
 }
 
 MedicalCare::~MedicalCare()

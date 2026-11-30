@@ -26,14 +26,17 @@ bool LinkedListDropOutPatient::isEmpty()
 int LinkedListDropOutPatient::searchLinkedListDropOutPatientName(string namePatient)
 {
     // TODO fazer a pesquisa por nome e retornar o id do paciente;
+    return -1;
 }
 Patient LinkedListDropOutPatient::searchLinkedListDropOutPatientId(int idPatient)
 {
     // TODO realizar a pesquisa pelo id e retornar o cliente
+    return Patient();
 }
 bool LinkedListDropOutPatient::removeLinkedListDropOutPatient(int idPatient)
 {
     // TODO remover pelo id e retornar verdadeiro ou falso
+    return false;
 }
 
 void LinkedListDropOutPatient::showLinkedListDropOutAllPatients()

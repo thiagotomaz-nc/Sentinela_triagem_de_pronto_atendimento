@@ -39,6 +39,7 @@ Patient PriorityQueue::consultNext()
 bool PriorityQueue::ReclassifyPatient()
 {
     // TODO
+    return false;
 }
 
 // metodo responsavel por Registrar Desistencia, REMNOVE do HEAP, adiciona na fila de desistencia;
