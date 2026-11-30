@@ -161,7 +161,24 @@ void PriorityQueue::resizePacientesPriority()
 
 void PriorityQueue::heapify()
 {
-    // TODO
+    for (int parent = this->length / 2 - 1; parent >= 0; --parent) //loop de baixo pra cima
+    {
+        int current = parent;
+        while (true)
+        {
+            int firstChild = current * 2 + 1;
+            if (firstChild >= this->length)
+            {
+                break;
+            }
+
+            int bestChild = firstChild; //melhor filho começa como o primeiro filho
+            int secondChild = firstChild + 1;
+
+            //implementaçao da logica aqui:
+
+        }
+    }
 }
 void PriorityQueue::heapifyUp()
 {
