@@ -162,28 +162,44 @@ void PriorityQueue::resizePacientesPriority()
 
 int PriorityQueue::headHeap()
 {
-    return (this->length-1) / 2;
-
+    return (this->length - 2) / 2;
 }
 
 void PriorityQueue::heapify()
 {
-    for (int parent = this->length / 2 - 1; parent >= 0; --parent) //loop de baixo pra cima
+    // Comeca no ultimo pai e segue ate a raiz.
+    for (int dad = headHeap(); dad >= 0; --dad)
     {
-        int current = parent;
+        int current = dad;
+
         while (true)
         {
-            int firstChild = current * 2 + 1;
-            if (firstChild >= this->length)
-            {
+            int leftSon = 2 * current + 1;
+            int rightSon = 2 * current + 2;
+            int urgent = current;
+
+            // Se o filho esquerdo existir e tiver prioridade menor (mais urgente), ele passa a ser o mais urgente
+            if (leftSon < this->length &&
+                this->priorityPatientArray[leftSon].getPriority() <
+                    this->priorityPatientArray[urgent].getPriority()){
+                urgent = leftSon;
+            }
+            // Se o filho direito existir e tiver prioridade menor (mais urgente), ele passa a ser o mais urgente
+            if (rightSon < this->length &&
+                this->priorityPatientArray[rightSon].getPriority() <
+                    this->priorityPatientArray[urgent].getPriority()){
+                urgent = rightSon;
+            }
+
+            if (urgent == current){
                 break;
             }
 
-            int bestChild = firstChild; //melhor filho começa como o primeiro filho
-            int secondChild = firstChild + 1;
+            Patient temporary = this->priorityPatientArray[current];
+            this->priorityPatientArray[current] = this->priorityPatientArray[urgent];
+            this->priorityPatientArray[urgent] = temporary;
 
-            //implementaçao da logica aqui:
-
+            current = urgent;
         }
     }
 }
