@@ -74,7 +74,7 @@ bool PriorityQueue::removePatient()
     this->priorityPatientArray[0] = this->priorityPatientArray[this->length-1];
     this->length--;
 
-    heapifyUp();
+    heapify();
 
     return true;
 }
@@ -245,11 +245,49 @@ void PriorityQueue::heapifyUp()
 // Propagação para baixo - Pai altena valores com os seus filhos
 void PriorityQueue::heapifyDown()
 {
-    // TODO
+    if (this->length <= 1){
+        return;
+    }
+
+    int indexDad = 0;
+    int indexChildren = 2 * indexDad + 1;
+
+    while (indexChildren < this->length){
+        int indexRight = indexChildren + 1;
+
+        // Escolhe o filho de maior prioridade (menor número).
+        if (indexRight < this->length &&
+            this->priorityPatientArray[indexRight].getPriority() < this->priorityPatientArray[indexChildren].getPriority()){
+            indexChildren = indexRight;
+        }
+
+        Patient patientDad = this->priorityPatientArray[indexDad];
+        Patient patientChieldren = this->priorityPatientArray[indexChildren];
+
+        if (patientDad.getPriority() <= patientChieldren.getPriority()){
+            break;
+        }
+
+        this->priorityPatientArray[indexDad] = patientChieldren;
+        this->priorityPatientArray[indexChildren] = patientDad;
+
+        // Mantém o vetor auxiliar sincronizado com os pacientes.
+        int temporaryId = this->arrayPositionId[indexDad];
+        this->arrayPositionId[indexDad] = this->arrayPositionId[indexChildren];
+        this->arrayPositionId[indexChildren] = temporaryId;
+
+        // Continua descendo a partir da posição para onde o pai foi movido.
+        indexDad = indexChildren;
+        indexChildren = 2 * indexDad + 1;
+    }
 }
 void PriorityQueue::priorityUpdate()
 {
-    // TODO
+    if (this->length < 2){
+        return;
+    }
+
+    heapify();
 }
 
 void PriorityQueue::showPatientsPriority()
