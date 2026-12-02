@@ -216,6 +216,11 @@ void PriorityQueue::heapify()
 void PriorityQueue::heapifyUp()
 {
     // TODO
+    if (this->length <= 1)
+    {
+        return;
+    }
+
     int length = this->length - 1;
     int indexDad = heapParentDad(length);
 
@@ -292,15 +297,16 @@ void PriorityQueue::priorityUpdate()
 
 void PriorityQueue::showPatientsPriority()
 {
-    cout << "\n-------------------------------------------------------------" << endl;
+    cout << "\n****************************************************************************************************************************" << endl;
     cout << "Pacientes na fila de prioridades" << endl;
-    cout << "-------------------------------------------------------------" << endl;
+    cout << "\n****************************************************************************************************************************" << endl;
     if (isEmpty())
     {
         cout << "Nenhum Paciente na fila de prioridade" << endl;
         return;
     }
-    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  PRONTUARIO  |  ESTAGIO" << endl;
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
+    cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
     for (size_t i = 0; i < this->length; i++)
     {
         this->priorityPatientArray[i].showPatient();

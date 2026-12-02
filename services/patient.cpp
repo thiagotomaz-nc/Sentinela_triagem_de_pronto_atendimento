@@ -14,6 +14,9 @@ Patient::Patient(int id, const string &name, int age, const string &complaint, i
     this->priority = priority;
     this->arrival = arrival;
     this->stagePatient = statusPatient;
+    this->timeReclassification = arrival;
+    this->medicalRecord = "";
+    this->timeMedicalCare = 0;
 }
 
 int Patient::getId() const
@@ -61,6 +64,25 @@ string Patient::getMedicalRecord() const
 void Patient::setMedicalRecord(string newMedicalRecord) // string tambem, eu acho
 {
     this->medicalRecord = newMedicalRecord;
+}
+
+void Patient::setTimeReclassification(int newTimeReclassification)
+{
+    this->timeReclassification = newTimeReclassification;
+}
+
+int Patient::getTimeReclassification()
+{
+    return this->timeReclassification;
+}
+
+void Patient::setTimeMedicalCare(int newTimeMedicalCare)
+{
+    this->timeMedicalCare = newTimeMedicalCare;
+}
+int Patient::getTimeMedicalCare()
+{
+    return this->timeMedicalCare;
 }
 
 int Patient::getPriority() const
@@ -120,12 +142,11 @@ void Patient::setStagePatient(StageOfPatientCare newStagePatient)
 
 void Patient::showPatient()
 {
-    cout << this->id << " | " << this->name << " | " << this->age << " | "
-         << this->complaint << " | " << ((this->priority == -1) ? "Prioridade: sem classificacao" : showPriority())
-         << " | " << this->arrival << " | " << ((this->medicalRecord.empty()) ? "Sem prontuario" : this->medicalRecord) << " | "
+    cout << this->id << " | " << this->name << " | " << this->age << " anos | "
+         << this->complaint << " | " << ((this->priority == -1) ? "SMPRDD" : showPriority())
+         << " | " << this->arrival << " min. | " << this->timeReclassification << " min. | " << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare())+" min." : "NA") << " | " << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
          << getStagePatient() << endl;
-    cout << "-------------------------------------------------------------"
-         << endl;
+    cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
 }
 
 Patient::~Patient() {}

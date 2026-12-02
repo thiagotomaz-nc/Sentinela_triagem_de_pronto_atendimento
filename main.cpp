@@ -173,7 +173,7 @@ void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameS
     shift->shiftToStart();
 
     deleteTerminal();
-    
+
     messagesSucess(
         "Plantao (" + shift->getShiftName() + ") iniciado com sucesso em " + shift->getShiftDateBR() +
         ". Inicio: " + to_string(shift->getShiftStartTime()) +
@@ -346,7 +346,7 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 
             messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
 
-            shift.AdvanceClock(1);
+            //shift.AdvanceClock(1);
             fila.showPatientsPriority();
             break;
         }
