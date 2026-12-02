@@ -17,8 +17,8 @@ class PriorityQueue
 private:
     Patient *priorityPatientArray; // estrutura de dados dinâmica do array de pacientes (ponteiro)
     int *arrayPositionId;
-    int size;                      // Tamanho do vetor
-    int length;                    // Comprimento da lista (numero de elementos armazenados)
+    int size;   // Tamanho do vetor
+    int length; // Comprimento da lista (numero de elementos armazenados)
 
 public:
     PriorityQueue(int size = DEFAULT_SIZE);
@@ -26,7 +26,7 @@ public:
     Patient consultNext();
     bool ReclassifyPatient();
     bool RegisterWithdrawal(); // Registrar Desistencia
-    void ListWaitingQueue(); // Listar Fila de Espera
+    void ListWaitingQueue();   // Listar Fila de Espera
 
     bool removePatient();
 
@@ -38,7 +38,7 @@ public:
 
     void resizePacientesPriority();
 
-    int headHeap();
+    int heapParentDad(int lenght);
     void heapify();
     void heapifyUp();
     void heapifyDown();

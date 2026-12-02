@@ -94,9 +94,8 @@ void menuShift(Shift *shift)
         cout << "\n SubMenu Plantao " << endl;
         cout << "-------------------------------------------------" << endl;
         cout << "1 - Iniciar Plantao Padrao (0 a 360 minutos)" << endl;
-        cout << "2 - Iniciar Plantao Personalizado" << endl;
-        cout << "3 - Finalizar ultimo Plantao" << endl;
-        cout << "4 - Voltar ao menu anterior" << endl;
+        cout << "2 - Finalizar ultimo Plantao" << endl;
+        cout << "3 - Voltar ao menu anterior" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> option;
@@ -137,46 +136,8 @@ void menuShift(Shift *shift)
             deleteTerminal();
             break;
         }
+
         case 2:
-        {
-            // horarios de padrao
-            int horarioInicio = 0;
-            int horarioFim = 0;
-
-            string nomePlantao;
-
-            if (shift->getShiftStatus())
-            {
-                messagesErrorsWarning("Plantao (" + shift->getShiftName() + ") em andamento. Impossivel iniciar outro.");
-                break;
-            }
-
-            cout << "Nome do plantao: ";
-            getline(cin >> ws, nomePlantao);
-
-            if (nomePlantao.empty())
-            {
-                messagesErrorsWarning("O nome do plantao nao pode ficar vazio.");
-                break;
-            }
-            cout << "Horario de inicio (em minutos): ";
-            cin >> horarioInicio;
-
-            cout << "Horario de fim (em minutos): ";
-            cin >> horarioFim;
-
-            if (horarioInicio < 0 || horarioFim <= horarioInicio) // verifica horarios validos
-            {
-                messagesErrorsWarning("Horarios invalidos. Informe minutos nao negativos e um fim posterior ao inicio.");
-                break;
-            }
-
-            registerShift(shift, horarioInicio, horarioFim, nomePlantao);
-            deleteTerminal();
-
-            break;
-        }
-        case 3:
             deleteTerminal();
             if (!shift->getShiftStatus())
             {
@@ -187,7 +148,7 @@ void menuShift(Shift *shift)
             shift->shiftClose();
             messagesSucess("Plantao (" + shift->getShiftName() + ") finalizado.");
             break;
-        case 4:
+        case 3:
             deleteTerminal();
             response = false;
             break;
@@ -370,7 +331,7 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 
             // para palavras com espaço, exemplo: dor de cabeça
             Patient paciente(
-                proximoId,
+                proximoId++,
                 nome,
                 idade,
                 queixa,
@@ -381,8 +342,6 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
             fila.RegisterArrival(paciente);
 
             messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
-
-            proximoId++;
 
             shift.AdvanceClock(1);
             fila.showPatientsPriority();

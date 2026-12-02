@@ -23,9 +23,12 @@ bool PriorityQueue::RegisterArrival(Patient patient)
         resizePacientesPriority();
     }
 
-    this->priorityPatientArray[headHeap()] = patient;
+    this->priorityPatientArray[this->length++] = patient;
+    // aqui chamamos o metodo de reordenar
+    heapifyUp();
     return true;
 }
+
 Patient PriorityQueue::consultNext()
 {
     if (isEmpty())
@@ -50,7 +53,7 @@ bool PriorityQueue::RegisterWithdrawal()
         return false;
     }
 
-    for (int i = 0; i < this->length - 1; i++) //remove o primeiro e desloca os outros pra frente
+    for (int i = 0; i < this->length - 1; i++) // remove o primeiro e desloca os outros pra frente
     {
         this->priorityPatientArray[i] = this->priorityPatientArray[i + 1];
     }
@@ -62,23 +65,22 @@ bool PriorityQueue::RegisterWithdrawal()
 // Reponsavel por remover o primeiro paciente do HEAP
 bool PriorityQueue::removePatient()
 {
-    if (isEmpty()){
-        cout << "Nenhum paciente na fila de prioridade"<<endl;
+    if (isEmpty())
+    {
+        cout << "Nenhum paciente na fila de prioridade" << endl;
         return false;
     }
 
-    for (int i = 0; i < this->length - 1; i++) // remove o primeiro e desloca os outros pra frente
-    {
-        this->priorityPatientArray[i] = this->priorityPatientArray[i + 1];
-    }
-
+    this->priorityPatientArray[0] = this->priorityPatientArray[this->length-1];
     this->length--;
+
+    heapifyUp();
 
     return true;
 }
 
 // exibe todos os pacientes aguardando, na ordem em que seriam
-//chamados, sem destruir o Heap.Sugestão : copiar o Heap e remover da cópia até esvaziá - la.
+// chamados, sem destruir o Heap.Sugestão : copiar o Heap e remover da cópia até esvaziá - la.
 void PriorityQueue::ListWaitingQueue()
 {
     cout << "\n-------------------------------------------------------------" << endl;
@@ -86,13 +88,14 @@ void PriorityQueue::ListWaitingQueue()
     cout << "-------------------------------------------------------------" << endl;
     if (isEmpty())
     {
-        cout << "Nenhum Paciente na fila de prioridade" << this->length<<  endl;
+        cout << "Nenhum Paciente na fila de prioridade" << this->length << endl;
         return;
     }
 
     Patient *copyArray = new Patient[this->length];
 
-    for (size_t i = 0; i<this->length; i++){
+    for (size_t i = 0; i < this->length; i++)
+    {
         copyArray[i] = this->priorityPatientArray[i];
     }
 
@@ -135,6 +138,7 @@ int PriorityQueue::getLength()
 {
     return this->length;
 }
+
 bool PriorityQueue::isEmpty()
 {
     return this->length < 1;
@@ -160,15 +164,16 @@ void PriorityQueue::resizePacientesPriority()
     this->arrayPositionId = newArrayPositionId;
 }
 
-int PriorityQueue::headHeap()
+int PriorityQueue::heapParentDad(int length)
 {
-    return (this->length - 2) / 2;
+    return (length - 1) / 2;
 }
 
+// a partir de um vetor desordenado, constrói-se uma heap de baixo para cima;
 void PriorityQueue::heapify()
 {
     // Comeca no ultimo pai e segue ate a raiz.
-    for (int dad = headHeap(); dad >= 0; --dad)
+    for (int dad = heapParentDad(this->length); dad >= 0; --dad)
     {
         int current = dad;
 
@@ -181,17 +186,20 @@ void PriorityQueue::heapify()
             // Se o filho esquerdo existir e tiver prioridade menor (mais urgente), ele passa a ser o mais urgente
             if (leftSon < this->length &&
                 this->priorityPatientArray[leftSon].getPriority() <
-                    this->priorityPatientArray[urgent].getPriority()){
+                    this->priorityPatientArray[urgent].getPriority())
+            {
                 urgent = leftSon;
             }
             // Se o filho direito existir e tiver prioridade menor (mais urgente), ele passa a ser o mais urgente
             if (rightSon < this->length &&
                 this->priorityPatientArray[rightSon].getPriority() <
-                    this->priorityPatientArray[urgent].getPriority()){
+                    this->priorityPatientArray[urgent].getPriority())
+            {
                 urgent = rightSon;
             }
 
-            if (urgent == current){
+            if (urgent == current)
+            {
                 break;
             }
 
@@ -203,10 +211,38 @@ void PriorityQueue::heapify()
         }
     }
 }
+
+// propagação para cima - caso seja maior que o pai, o filho alterna valor com o pai cas
 void PriorityQueue::heapifyUp()
 {
     // TODO
+    int length = this->length - 1;
+    int indexDad = heapParentDad(length);
+
+    cout << "o tamanho do lenght prioridade " << length << endl;
+    cout << "nome do ultimo paciente " << this->priorityPatientArray[length].getName() << endl;
+    cout << "Indice do pai " << indexDad << endl;
+
+    Patient patientDad = this->priorityPatientArray[indexDad];
+    Patient patientChieldren = this->priorityPatientArray[length];
+
+    while (patientDad.getPriority() > patientChieldren.getPriority())
+    {
+
+        this->priorityPatientArray[indexDad] = this->priorityPatientArray[length];
+        this->priorityPatientArray[length] = patientDad;
+
+        patientChieldren = this->priorityPatientArray[indexDad];
+
+        indexDad = heapParentDad(indexDad);
+
+        patientDad = this->priorityPatientArray[indexDad];
+
+
+    }
 }
+
+// Propagação para baixo - Pai altena valores com os seus filhos
 void PriorityQueue::heapifyDown()
 {
     // TODO

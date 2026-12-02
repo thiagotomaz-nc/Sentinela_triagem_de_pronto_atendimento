@@ -120,7 +120,6 @@ void Patient::setStagePatient(StageOfPatientCare newStagePatient)
 
 void Patient::showPatient()
 {
-    cout << "-------------------------------------------------------------" << endl;
     cout << this->id << " | " << this->name << " | " << this->age << " | "
          << this->complaint << " | " << ((this->priority == -1) ? "Prioridade: sem classificacao" : showPriority())
          << " | " << this->arrival << " | " << ((this->medicalRecord.empty()) ? "Sem prontuario" : this->medicalRecord) << " | "
