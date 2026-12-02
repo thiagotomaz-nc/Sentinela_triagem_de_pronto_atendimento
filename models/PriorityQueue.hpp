@@ -40,7 +40,7 @@ public:
 
     int heapParentDad(int lenght);
     void heapify();
-    void heapifyUp();
+    void heapifyUp(Patient *copyArray, int length);
     void heapifyDown();
     void priorityUpdate();
 

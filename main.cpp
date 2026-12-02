@@ -65,7 +65,7 @@ int main()
             patientRegistrationMenu(fila, shift, proximoId);
             break;
         case 3:
-            fila.showPatientsPriority();
+            fila.ListWaitingQueue();
             break;
         case 4:
             menuMedicalCare(&shift, &fila, &medicalCare, &queuePatientCareHistory);
@@ -347,7 +347,7 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
             messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
 
             //shift.AdvanceClock(1);
-            fila.showPatientsPriority();
+            fila.ListWaitingQueue();
             break;
         }
         case 2:
