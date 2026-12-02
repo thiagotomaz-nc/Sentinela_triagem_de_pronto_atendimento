@@ -131,9 +131,10 @@ void menuShift(Shift *shift)
                 break;
             }
 
+
+
             registerShift(shift, horarioInicio, horarioFim, nomePlantao);
 
-            deleteTerminal();
             break;
         }
 
@@ -162,7 +163,7 @@ void menuShift(Shift *shift)
 
 void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameShift)
 {
-    char letra;
+
 
     // sobrescreve os horarios
     shift->setShiftStartTime(horarioInicio);
@@ -170,13 +171,15 @@ void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameS
 
     shift->setShiftName(nameShift);
     shift->shiftToStart();
+
+    deleteTerminal();
+    
     messagesSucess(
         "Plantao (" + shift->getShiftName() + ") iniciado com sucesso em " + shift->getShiftDateBR() +
         ". Inicio: " + to_string(shift->getShiftStartTime()) +
         " minutos; fim: " + to_string(shift->getShiftEndTime()) + " minutos.");
 
-    cout << "Tecle qualquer tecla para continuar...." << endl;
-    cin >> letra;
+
 }
 
 // =======================================================
