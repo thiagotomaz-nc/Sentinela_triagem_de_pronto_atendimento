@@ -74,7 +74,7 @@ bool PriorityQueue::removePatient()
     this->priorityPatientArray[0] = this->priorityPatientArray[this->length - 1];
     this->length--;
 
-    heapify();
+    heapifyDown(this->priorityPatientArray, this->length);
 
     return true;
 }
@@ -255,51 +255,48 @@ void PriorityQueue::heapifyUp(Patient *copyArray, int length)
 
 // Propagação para baixo - Pai altena valores com os seus filhos
 // remoção de pacientes no inicio
-void PriorityQueue::heapifyDown()
+void PriorityQueue::heapifyDown(Patient *copyArray, int length)
 {
-    if (this->length <= 1)
-    {
+    if (length <= 1){
         return;
     }
-    // aqui se deveria calcular o valor do pai a partir de uma posição alterada;
-    int indexDad = 0;
-    int indexChildren = 2 * indexDad + 1;
 
-    while (indexChildren < this->length)
-    {
+    //pesquisei e começa assim mesmo pq a menor prioridade fica no topo (min-heap)
+    int indexDad = 0;
+
+    while (2 * indexDad + 1 < length){
+
+        int indexChildren = 2 * indexDad + 1;
         int indexRight = indexChildren + 1;
 
-        // Escolhe o filho de maior prioridade (menor número).
-        if (indexRight < this->length &&
-            this->priorityPatientArray[indexRight].getPriority() < this->priorityPatientArray[indexChildren].getPriority())
-        {
+        if (indexRight < length && copyArray[indexRight].getPriority() < copyArray[indexChildren].getPriority()){
             indexChildren = indexRight;
         }
 
-        Patient patientDad = this->priorityPatientArray[indexDad];
-        Patient patientChieldren = this->priorityPatientArray[indexChildren];
-
-        if (patientDad.getPriority() <= patientChieldren.getPriority())
-        {
+        if (copyArray[indexDad].getPriority() <= copyArray[indexChildren].getPriority()){
             break;
         }
 
-        this->priorityPatientArray[indexDad] = patientChieldren;
-        this->priorityPatientArray[indexChildren] = patientDad;
+        Patient temporary = copyArray[indexDad];
+        copyArray[indexDad] = copyArray[indexChildren];
+        copyArray[indexChildren] = temporary;
 
-        // Mantém o vetor auxiliar sincronizado com os pacientes.
-        int temporaryId = this->arrayPositionId[indexDad];
-        this->arrayPositionId[indexDad] = this->arrayPositionId[indexChildren];
-        this->arrayPositionId[indexChildren] = temporaryId;
+        if (copyArray == this->priorityPatientArray){
+            int temporaryId = this->arrayPositionId[indexDad];
+            this->arrayPositionId[indexDad] = this->arrayPositionId[indexChildren];
+            this->arrayPositionId[indexChildren] = temporaryId;
+        }
 
-        // Continua descendo a partir da posição para onde o pai foi movido.
         indexDad = indexChildren;
-        indexChildren = 2 * indexDad + 1;
     }
 }
 
 void PriorityQueue::priorityUpdate()
 {
+    // 1.receber o id do cliente por parametro 
+    // 2.pesquisar no vetor auxiliar - Id = Indice do vetor auxiliar
+    // 3.pegar valor que esta no vetor auxiliar para acessar o valor de vetor de prioridade
+    // 4.atualizo a prioridade da fila de prioridade 
     if (this->length < 2)
     {
         return;
