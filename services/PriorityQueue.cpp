@@ -263,40 +263,42 @@ void PriorityQueue::heapifyDown(Patient *copyArray, int length)
 
     //pesquisei e começa assim mesmo pq a menor prioridade fica no topo (min-heap)
     int indexDad = 0;
+    int indexLeft = 2 * indexDad + 1; // O elemento possui filho a esquerda? Se sim, é um pai, se não é o fim na folha.
 
-    while (2 * indexDad + 1 < length){
+    while (indexLeft < length)
+    {
 
-        int indexChildren = 2 * indexDad + 1;
-        int indexRight = indexChildren + 1;
+        int indexChildrenLeft = indexLeft;
+        int indexChildrenRight = indexChildrenLeft + 1; // Corresponte a (i * 2) + 2
 
-        if (indexRight < length && copyArray[indexRight].getPriority() < copyArray[indexChildren].getPriority()){
-            indexChildren = indexRight;
+        if (indexChildrenRight < length && copyArray[indexChildrenRight].getPriority() < copyArray[indexChildrenLeft].getPriority()){
+            indexChildrenLeft = indexChildrenRight;
         }
 
-        if (copyArray[indexDad].getPriority() <= copyArray[indexChildren].getPriority()){
+        if (copyArray[indexDad].getPriority() <= copyArray[indexChildrenLeft].getPriority()){
             break;
         }
 
         Patient temporary = copyArray[indexDad];
-        copyArray[indexDad] = copyArray[indexChildren];
-        copyArray[indexChildren] = temporary;
+        copyArray[indexDad] = copyArray[indexChildrenLeft];
+        copyArray[indexChildrenLeft] = temporary;
 
         if (copyArray == this->priorityPatientArray){
             int temporaryId = this->arrayPositionId[indexDad];
-            this->arrayPositionId[indexDad] = this->arrayPositionId[indexChildren];
-            this->arrayPositionId[indexChildren] = temporaryId;
+            this->arrayPositionId[indexDad] = this->arrayPositionId[indexChildrenLeft];
+            this->arrayPositionId[indexChildrenLeft] = temporaryId;
         }
 
-        indexDad = indexChildren;
+        indexDad = indexChildrenLeft;
     }
 }
 
 void PriorityQueue::priorityUpdate()
 {
-    // 1.receber o id do cliente por parametro 
+    // 1.receber o id do cliente por parametro
     // 2.pesquisar no vetor auxiliar - Id = Indice do vetor auxiliar
     // 3.pegar valor que esta no vetor auxiliar para acessar o valor de vetor de prioridade
-    // 4.atualizo a prioridade da fila de prioridade 
+    // 4.atualizo a prioridade da fila de prioridade
     if (this->length < 2)
     {
         return;
