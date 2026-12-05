@@ -17,8 +17,8 @@ void menuShift(Shift * shift,EmergencyCareUnit * healthUnit);
 void menuMedicalCare(Shift *shift, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
 
 // FUNCOES
-void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
-void shiftRegister(Shift *shift, int horarioInicio, int horarioFinal, string nameShift);
+void patientReclassifyPriorityMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
+void shiftRegister(Shift *shift, EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
 void shiftAdvancedClock(Shift *shift);
 
 // configurações
@@ -44,19 +44,21 @@ int main()
     // criar um order, através dos produtos, podendo inclusive cadastrar novos produtos, editar, excluir (desativas), consultar
     do
     {
-        cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << " | " << ((shift.getShiftStatus()) ? shift.getShiftName()+" [ relogio: "+to_string(shift.getShiftClock()) + " min. ]" : "Sem plantao cadastrado")<< endl;
+        cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << " | " << ((!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus()) ? healthUnit.getShiftLast().getShiftName() + " [ relogio: " + to_string(shift.getShiftClock()) + " min. ]" : "Sem plantao cadastrado") << endl;
         cout << "**********************************************************" << endl;
         cout << "1 - Plantao" << endl;
         cout << "2 - Cadastrar Paciente" << endl;
         cout << "3 - Atualizar prioridade do Paciente" << endl;
-        cout << "4 - Fila de Espera" << endl;
+        cout << "\n4 - Fila de Espera" << endl;
         cout << "5 - Proximo da fila" << endl;
-        cout << "6 - Atendimento" << endl;
-        cout << "7 - Avancar o Relogio" << endl;
-        cout << "8 - Limpar terminal" << endl;
-        cout << "9 - Sair do sistema" << endl;
+        cout << "6 - Registrar desistencia" << endl;
+        cout << "7 - Desfazer ultima acao\n" << endl;
+        cout << "8 - Atendimento" << endl;
+        cout << "9 - Avancar o Relogio" << endl;
+        cout << "10 - Limpar terminal" << endl;
+        cout << "11 - Sair do sistema" << endl;
         cout << "----------------------------------------------" << endl;
-        cout << "\nDigite a opcao desejada: ";
+        cout << "Digite a opcao desejada: ";
         cin >> response;
 
 
@@ -157,9 +159,15 @@ int main()
             break;
         }
         case 6:
+            cout << "Ainda nao implementando"<<endl;
+            break;
+        case 7:
+            cout << "Ainda nao implementando" << endl;
+            break;
+        case 8:
             menuMedicalCare(&shift, &fila, &medicalCare, &queuePatientCareHistory);
             break;
-        case 7:{
+        case 9:{
             if (shift.getShiftStatus())
             {
                 shiftAdvancedClock(&shift);
@@ -169,10 +177,10 @@ int main()
 
             break;
         }
-        case 8:
+        case 10:
            deleteTerminal();
             break;
-        case 9:
+        case 11:
             repeat = false;
             break;
         default:
@@ -225,7 +233,7 @@ void menuShift(Shift *shift, EmergencyCareUnit *healthUnit)
 
             string nomePlantao = "Plantao " + to_string(healthUnit->getCountListShifts()+1);
 
-            shiftRegister(shift, horarioInicio, horarioFim, nomePlantao);
+            shiftRegister(shift, healthUnit, horarioInicio, horarioFim, nomePlantao);
             repeat = false;
             break;
         }
@@ -289,7 +297,7 @@ void shiftAdvancedClock(Shift *shift)
     } while (response);
 }
 
-void shiftRegister(Shift *shift, int horarioInicio, int horarioFim, string nameShift)
+void shiftRegister(Shift *shift, EmergencyCareUnit *healthUnit,int horarioInicio, int horarioFim, string nameShift)
 {
 
     // sobrescreve os horarios
@@ -298,6 +306,8 @@ void shiftRegister(Shift *shift, int horarioInicio, int horarioFim, string nameS
 
     shift->setShiftName(nameShift);
     shift->shiftToStart();
+
+    healthUnit->AddListShifts(*shift);
 
     deleteTerminal();
 

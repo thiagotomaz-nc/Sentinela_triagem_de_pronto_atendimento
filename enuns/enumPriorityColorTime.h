@@ -3,7 +3,7 @@
 
 #pragma once //impede que o mesmo arquivo .h seja incluído mais de uma vez durante a compilação.
 
-enum class PriorityColorTime
+enum class PriorityTime
 {
     VERMELHO = 0,
     LARANJA = 10,

@@ -16,9 +16,18 @@ string EmergencyCareUnit::getNameEmergencyCareUnit()
     return this->nameEmergencyCareUnit;
 }
 
+Shift EmergencyCareUnit::getShiftLast(){
+    return this->listShifts.back();
+}
+
 int EmergencyCareUnit::getCountListShifts()
 {
     return this->listShifts.size();
+}
+
+bool EmergencyCareUnit::isEmpty()
+{
+    return this->listShifts.empty();
 }
 
 void EmergencyCareUnit::AddListShifts(Shift shift)

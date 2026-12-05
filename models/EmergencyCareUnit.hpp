@@ -20,8 +20,13 @@ public:
     EmergencyCareUnit();
     EmergencyCareUnit(const string &nameEmergencyCareUnit); // Construtor parametrizado (recebe o nome)
     string getNameEmergencyCareUnit();
+
     int getCountListShifts();
+
     void AddListShifts(Shift shift);
+    Shift getShiftLast();
+    bool isEmpty();
+
     ~EmergencyCareUnit();
 };
 
