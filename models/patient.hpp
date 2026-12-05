@@ -49,8 +49,7 @@ public:
     void setTimeMedicalCare(int newTimeMedicalCare);
     int getTimeMedicalCare();
 
-    int
-    getPriority() const;
+    int getPriority() const;
     string showPriority();
     void setPriority(int newPriority);
 
@@ -61,6 +60,7 @@ public:
     void setStagePatient(StageOfPatientCare newStagePatient);
 
     void showPatient();
+    void headShowPatient();
 
     ~Patient();
 };

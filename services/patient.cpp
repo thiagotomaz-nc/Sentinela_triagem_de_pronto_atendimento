@@ -2,7 +2,7 @@
 
 // implementação da classe patient
 // construtor vazio{}
-Patient::Patient() {}
+Patient::Patient() { this->id = -1; }
 
 // Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient){} // construtor parametrizado
 Patient::Patient(int id, const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient)
@@ -148,6 +148,12 @@ void Patient::showPatient()
          << this->complaint << " | " << ((this->priority == -1) ? "SMPRDD" : showPriority())
          << " | " << this->arrival << " min. | " << this->timeReclassification << " min. | " << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare()) + " min." : "NA") << " | " << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
          << getStagePatient() << endl;
+    cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
+}
+
+void Patient::headShowPatient()
+{
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
     cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
 }
 

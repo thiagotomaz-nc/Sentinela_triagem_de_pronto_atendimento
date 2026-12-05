@@ -50,10 +50,11 @@ int main()
         cout << "2 - Cadastrar Paciente" << endl;
         cout << "3 - Atualizar prioridade do Paciente" << endl;
         cout << "4 - Fila de Espera" << endl;
-        cout << "5 - Atendimento" << endl;
-        cout << "6 - Avancar o Relogio" << endl;
-        cout << "7 - Limpar terminal" << endl;
-        cout << "8 - Sair do sistema" << endl;
+        cout << "5 - Proximo da fila" << endl;
+        cout << "6 - Atendimento" << endl;
+        cout << "7 - Avancar o Relogio" << endl;
+        cout << "8 - Limpar terminal" << endl;
+        cout << "9 - Sair do sistema" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> response;
@@ -144,10 +145,21 @@ int main()
         case 4:
             fila.ListWaitingQueue();
             break;
-        case 5:
+        case 5:{
+            Patient patient = fila.consultNext();
+            if (patient.getId() > -1){
+                cout<<"\n";
+                patient.headShowPatient();
+                patient.showPatient();
+            }else{
+                messagesErrorsWarning("Nao existem paciente na fila.");
+            }
+            break;
+        }
+        case 6:
             menuMedicalCare(&shift, &fila, &medicalCare, &queuePatientCareHistory);
             break;
-        case 6:{
+        case 7:{
             if (shift.getShiftStatus())
             {
                 shiftAdvancedClock(&shift);
@@ -157,10 +169,10 @@ int main()
 
             break;
         }
-        case 7:
+        case 8:
            deleteTerminal();
             break;
-        case 8:
+        case 9:
             repeat = false;
             break;
         default:
