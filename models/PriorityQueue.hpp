@@ -1,13 +1,13 @@
 #ifndef _PriorityQueue_HPP_
 #define _PriorityQueue_HPP_
 
-#include <list>
+#include <vector>
 #include "patient.hpp"
 #include <iostream>
 
 using namespace std;
 
-#define DEFAULT_SIZE 5
+#define DEFAULT_SIZE_ARRAY_AUX 100
 #define DEFAULT_SIZE_INCREASE 5
 
 // fila de prioridade (heap de pacientes)
@@ -15,36 +15,27 @@ using namespace std;
 class PriorityQueue
 {
 private:
-    Patient *priorityPatientArray; // estrutura de dados dinâmica do array de pacientes (ponteiro)
-    int *arrayPositionId;
-    int size;   // Tamanho do vetor
-    int length; // Comprimento da lista (numero de elementos armazenados)
+    vector<Patient> priorityPatientArray;
+    int arrayPositionId[DEFAULT_SIZE_ARRAY_AUX];
 
 public:
-    PriorityQueue(int size = DEFAULT_SIZE);
-    bool RegisterArrival(Patient patient);
+    PriorityQueue();
+    bool RegisterArrival(Patient patient); // Registrar chegada do Paciente
     Patient consultNext();
     bool ReclassifyPatient();
-    bool RegisterWithdrawal(); // Registrar Desistencia
-    void ListWaitingQueue();   // Listar Fila de Espera
+    bool RegisterWithdrawal(int idClient); // Registrar Desistencia
+    void ListWaitingQueue();   // Listar Fila de Espera - imprimir
 
-    bool removePatient();
+    bool removePatientBegin();    // remover paciente com maio prioridade de atendimento
+    bool removePatientAnywhere(); // rermover paciente em qualquer lugar da fila
 
-    void setSize(int newSize);
     int getSize();
-    void setLength(int newLength);
-    int getLength();
     bool isEmpty();
 
-    void resizePacientesPriority();
-
-    int heapParentDad(int lenght);
-    void heapify();
-    void heapifyUp(Patient *copyArray, int length);
-    void heapifyDown(Patient *copyArray, int length);
+    int heapParentDad(int index);
+    void siftUp(vector<Patient> *copyArray, int index);   // corrigir pai com filho
+    void siftDown(vector<Patient> *copyArray, int size, int index); // corrigir descendo
     void priorityUpdate();
-
-    void showPatientsPriority();
 
     ~PriorityQueue();
 };

@@ -131,8 +131,6 @@ void menuShift(Shift *shift)
                 break;
             }
 
-
-
             registerShift(shift, horarioInicio, horarioFim, nomePlantao);
 
             break;
@@ -164,7 +162,6 @@ void menuShift(Shift *shift)
 void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameShift)
 {
 
-
     // sobrescreve os horarios
     shift->setShiftStartTime(horarioInicio);
     shift->setShiftEndTime(horarioFim);
@@ -178,8 +175,6 @@ void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameS
         "Plantao (" + shift->getShiftName() + ") iniciado com sucesso em " + shift->getShiftDateBR() +
         ". Inicio: " + to_string(shift->getShiftStartTime()) +
         " minutos; fim: " + to_string(shift->getShiftEndTime()) + " minutos.");
-
-
 }
 
 // =======================================================
@@ -218,7 +213,7 @@ void menuMedicalCare(Shift *shift, PriorityQueue *priorityQueue, MedicalCare *me
             Patient pacienteChamado = priorityQueue->consultNext();
             pacienteChamado.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
 
-            if (priorityQueue->removePatient())
+            if (priorityQueue->removePatientBegin())
             {
                 queuePatientCareHistory->enqueue(pacienteChamado);
 
@@ -346,7 +341,7 @@ void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId)
 
             messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
 
-            //shift.AdvanceClock(1);
+            // shift.AdvanceClock(1);
             fila.ListWaitingQueue();
             break;
         }
