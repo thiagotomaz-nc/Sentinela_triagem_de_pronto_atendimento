@@ -227,6 +227,55 @@ void PriorityQueue::priorityUpdate()
     // heapify();
 }
 
+void PriorityQueue::reclassifyWaitingPatients(int currentClock)
+{
+    for (Patient &patient : this->priorityPatientArray)
+    {
+        while (true)
+        {
+            int timeLimit;
+            int nextPriority;
+
+            switch (patient.getPriority())
+            {
+            case static_cast<int>(PriorityTimeColor::AZUL):
+                timeLimit = static_cast<int>(PriorityTimeColor::AZUL);
+                nextPriority = 4;
+                break;
+            case static_cast<int>(PriorityTimeColor::VERDE):
+                timeLimit = static_cast<int>(PriorityTimeColor::VERDE);
+                nextPriority = 3;
+                break;
+            case static_cast<int>(PriorityTimeColor::AMARELO):
+                timeLimit = static_cast<int>(PriorityTimeColor::AMARELO);
+                nextPriority = 2;
+                break;
+            case static_cast<int>(PriorityTimeColor::LARANJA):
+                timeLimit = static_cast<int>(PriorityTimeColor::LARANJA);
+                nextPriority = 1;
+                break;
+            default:
+                timeLimit = 0;
+                nextPriority = 0;
+                break;
+            }
+
+            if (timeLimit == 0 || currentClock - patient.getTimeReclassification() < timeLimit)
+            {
+                break;
+            }
+
+            patient.setPriority(nextPriority);
+            patient.setTimeReclassification(patient.getTimeReclassification() + timeLimit);
+        }
+    }
+
+    for (int index = getSize() / 2 - 1; index >= 0; --index)
+    {
+        siftDown(&this->priorityPatientArray, getSize(), index);
+    }
+}
+
 PriorityQueue::~PriorityQueue()
 {
     cout << "Fila de prioridade destruida com sucesso. Remetente: [ class PriorityQueue ]";

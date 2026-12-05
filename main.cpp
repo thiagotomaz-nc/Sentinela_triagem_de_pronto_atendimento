@@ -19,7 +19,7 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
 // FUNCOES
 void patientReclassifyPriorityMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
-void shiftAdvancedClock(EmergencyCareUnit *healthUnit);
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue);
 
 // configurações
 void deleteTerminal();
@@ -187,7 +187,7 @@ int main()
         {
             if (!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus())
             {
-                shiftAdvancedClock(&healthUnit);
+                shiftAdvancedClock(&healthUnit, fila);
             }
             else
             {
@@ -281,7 +281,7 @@ void menuShift(EmergencyCareUnit *healthUnit)
     } while (repeat);
 }
 
-void shiftAdvancedClock(EmergencyCareUnit *healthUnit)
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue)
 {
     bool response = true;
     int option = -1;
@@ -303,6 +303,7 @@ void shiftAdvancedClock(EmergencyCareUnit *healthUnit)
         if (option > 0)
         {
             healthUnit->getShiftLast().AdvanceClock(option);
+            priorityQueue.reclassifyWaitingPatients(healthUnit->getShiftLast().getShiftClock());
             messagesSucess("Hora atual [ " + to_string(healthUnit->getShiftLast().getShiftClock()) + " ] minutos. Adicionado ( +" + to_string(option) + " ) minutos. ");
             response = false;
         }

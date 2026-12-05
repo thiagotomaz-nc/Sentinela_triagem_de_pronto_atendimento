@@ -36,6 +36,7 @@ public:
     void siftUp(vector<Patient> *copyArray, int index);   // corrigir pai com filho
     void siftDown(vector<Patient> *copyArray, int size, int index); // corrigir descendo
     void priorityUpdate();
+    void reclassifyWaitingPatients(int currentClock);
 
     ~PriorityQueue();
 };
