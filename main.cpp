@@ -18,7 +18,8 @@ void menuMedicalCare(Shift *shift, PriorityQueue *priorityQueue, MedicalCare *me
 
 // FUNCOES
 void patientRegistrationMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
-void registerShift(Shift *shift, int horarioInicio, int horarioFinal, string nameShift);
+void shiftRegister(Shift *shift, int horarioInicio, int horarioFinal, string nameShift);
+void shiftAdvancedClock(Shift *shift);
 
 // configurações
 void deleteTerminal();
@@ -46,10 +47,12 @@ int main()
         cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << endl;
         cout << "**********************************************************" << endl;
         cout << "1 - Plantao" << endl;
-        cout << "2 - Cadastro e Triagem de pacientes" << endl;
-        cout << "3 - Fila de Espera" << endl;
-        cout << "4 - Atendimento" << endl;
-        cout << "5 - Sair do sistema" << endl;
+        cout << "2 - Cadastrar Paciente" << endl;
+        cout << "3 - Atualizar prioridade do Paciente" << endl;
+        cout << "4 - Fila de Espera" << endl;
+        cout << "5 - Atendimento" << endl;
+        cout << "6 - Avancar o Relogio" << endl;
+        cout << "7 - Sair do sistema" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> response;
@@ -62,8 +65,79 @@ int main()
             menuShift(&shift);
             break;
         case 2:
-            patientRegistrationMenu(fila, shift, proximoId);
-            break;
+            {
+                if (!shift.getShiftStatus()) // obrigatorio cadastrar um plantao para cadastrar paciente
+                {
+                    messagesErrorsWarning("Nao ha plantao em andamento. Cadastre um Plantao abaixo antes de iniciar");
+                    continue;
+                }
+
+                cout << "**********************************************************" << endl;
+                cout << "Menu - Dados do paciente" << endl;
+                cout << "**********************************************************" << endl;
+                string nome;
+                string queixa;
+                int idade;
+                int prioridade;
+
+                cin.ignore();
+
+                cout << "Nome: ";
+                getline(cin, nome);
+
+                cout << "Idade: ";
+                cin >> idade;
+
+                if (idade <= 0)
+                {
+                    messagesErrorsWarning("Idade invalida.");
+                    break;
+                }
+                cin.ignore();
+                cout << "Queixa: ";
+                getline(cin, queixa); // para palavras com espaço, exemplo: dor de cabeça
+
+                while (true)
+                {
+                    cout << "---------------------------------------------- " << endl;
+                    cout << "Lista de prioridades: " << endl;
+                    cout << "1 - Emergencia [Vermelho]" << endl;
+                    cout << "2 - Muito urgente [Laranja] " << endl;
+                    cout << "3 - Urgente [Amarelo]" << endl;
+                    cout << "4 - Pouco urgente [Verde] " << endl;
+                    cout << "5 - Nao urgente [Azul]" << endl;
+                    cout << "---------------------------------------------- " << endl;
+                    cout << "informe a prioridade do paciente: ";
+                    cin >> prioridade;
+
+                    if (prioridade > 0 && prioridade < 6)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        messagesErrorsWarning("A prioridade deve esta entre 0 e 5.");
+                    }
+                }
+
+                // para palavras com espaço, exemplo: dor de cabeça
+                Patient paciente(
+                    proximoId++,
+                    nome,
+                    idade,
+                    queixa,
+                    prioridade,
+                    shift.getShiftClock(), // para a chegada, no momento (implementar depois)
+                    StageOfPatientCare::FILA_PRIORIDADE);
+
+                fila.RegisterArrival(paciente);
+
+                messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
+
+                // shift.AdvanceClock(1);
+                fila.ListWaitingQueue();
+                break;
+            }
         case 3:
             fila.ListWaitingQueue();
             break;
@@ -71,6 +145,20 @@ int main()
             menuMedicalCare(&shift, &fila, &medicalCare, &queuePatientCareHistory);
             break;
         case 5:
+            menuMedicalCare(&shift, &fila, &medicalCare, &queuePatientCareHistory);
+            break;
+        case 6:{
+            deleteTerminal();
+            if (shift.getShiftStatus())
+            {
+                shiftAdvancedClock(&shift);
+            }else{
+                messagesErrorsWarning("Nenhum plantao iniciado, por favor inicie um plantao, opcao 1.");
+            }
+
+            break;
+        }
+        case 7:
             repeat = false;
             break;
         default:
@@ -131,7 +219,7 @@ void menuShift(Shift *shift)
                 break;
             }
 
-            registerShift(shift, horarioInicio, horarioFim, nomePlantao);
+            shiftRegister(shift, horarioInicio, horarioFim, nomePlantao);
 
             break;
         }
@@ -159,7 +247,44 @@ void menuShift(Shift *shift)
     } while (response);
 }
 
-void registerShift(Shift *shift, int horarioInicio, int horarioFim, string nameShift)
+void shiftAdvancedClock(Shift *shift)
+{
+    bool response = true;
+    int option = -1;
+
+
+    do
+    {
+        cout << "\n SubMenu Avancar relogio " << endl;
+        cout << "******************************************************************************************************" << endl;
+        cout << "1 - Digite o total de minutos que deseja avancar o relogio ou digite zero para voltar ao menu anterior " << endl;
+        cout << "----------------------------------------------" << endl;
+        cout << "\nDigite a opcao desejada: ";
+        cin >> option;
+
+        if (option > 0)
+        {
+            deleteTerminal();
+            shift->AdvanceClock(option);
+            messagesSucess("Hora atual [ " + to_string(shift->getShiftClock()) + " ] minutos. Adicionado ( +" + to_string(option) + " ) minutos. ");
+            response = false;
+        }
+        else if (option < 0)
+        {
+            deleteTerminal();
+            messagesErrorsWarning("Por favor, digite um valor a partir de 1 minuto. Tente novamente!");
+            continue;
+        }
+        else
+        {
+            response = false;
+            deleteTerminal();
+        }
+
+    } while (response);
+}
+
+void shiftRegister(Shift *shift, int horarioInicio, int horarioFim, string nameShift)
 {
 
     // sobrescreve os horarios

@@ -91,7 +91,7 @@ void PriorityQueue::ListWaitingQueue()
         copyArray[0] = copyArray.back();
         copyArray.pop_back();
         // remoção no inicio deve ser chamado o heapifyDouwn para reorganizar o heap;
-        siftUp(&copyArray, --tempLength);
+        siftDown(&copyArray, --tempLength,0);
     }
 
     cout << endl;
@@ -128,17 +128,41 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
     // enquanto o indice for maior que zero a prioridade do pai for maior que a do filho, efetua-se a troca;
     while (index > 0)
     {
-        // calcula-se o pai a partir do ultimo elemento inserido
-        bool switchPatients = false;
         int indexDad = heapParentDad(index);
 
-        // prioridade do pai for maior que a do paciente inserido, o paciente tem prioridade e sobe na árvore
-        if (copyArray->at(index).getPriority() < copyArray->at(indexDad).getPriority() || ((copyArray->at(indexDad).getPriority() == copyArray->at(index).getPriority()) && (copyArray->at(index).getArrival() < copyArray->at(indexDad).getArrival())) || (copyArray->at(indexDad).getArrival() == copyArray->at(index).getArrival() && (copyArray->at(index).getId() < copyArray->at(indexDad).getId())))
+        Patient patient = copyArray->at(index);
+        Patient dad = copyArray->at(indexDad);
+
+        bool switchPatients = false;
+
+        // 1.A.prioridade < B.prioridade(número menor = mais grave);
+        if (patient.getPriority() < dad.getPriority())
+        {
+            switchPatients = true;
+        }
+        // 2. As prioridades são iguais e ...
+        else if (patient.getPriority() == dad.getPriority())
+        {
+            // 2.1  A.chegada < B.chegada.
+            if (patient.getArrival() < dad.getArrival())
+            {
+                switchPatients = true;
+            }
+            // 2.2 A.id < B.id.
+            else if (patient.getArrival() == dad.getArrival())
+            {
+                if (patient.getId() < dad.getId())
+                {
+                    switchPatients = true;
+                }
+            }
+        }
+
+        if (switchPatients)
         {
             Patient temp = copyArray->at(index);
             copyArray->at(index) = copyArray->at(indexDad);
             copyArray->at(indexDad) = temp;
-
             index = indexDad;
         }
         else
@@ -163,13 +187,17 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index)
     int indexRightSheet = 2 * index + 2;     // filho da direita
 
     if (indexLeftSheet < size &&
-        (copyArray->at(indexLeftSheet).getPriority() > copyArray->at(indexMaximumPriorityPatient).getPriority() || ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && (copyArray->at(indexLeftSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival())) || (copyArray->at(indexLeftSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexLeftSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
+        (copyArray->at(indexLeftSheet).getPriority() < copyArray->at(indexMaximumPriorityPatient).getPriority()
+        || ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && (copyArray->at(indexLeftSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival()))
+        || (copyArray->at(indexLeftSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexLeftSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
     {
         indexMaximumPriorityPatient = indexLeftSheet;
     }
 
     if (indexRightSheet < size &&
-        (copyArray->at(indexRightSheet).getPriority() > copyArray->at(indexMaximumPriorityPatient).getPriority() || ((copyArray->at(indexRightSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && (copyArray->at(indexRightSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival())) || (copyArray->at(indexRightSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexRightSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
+        (copyArray->at(indexRightSheet).getPriority() <  copyArray->at(indexMaximumPriorityPatient).getPriority()
+        || ((copyArray->at(indexRightSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && (copyArray->at(indexRightSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival()))
+        || (copyArray->at(indexRightSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexRightSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
     {
         indexMaximumPriorityPatient = indexRightSheet;
     }

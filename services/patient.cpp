@@ -94,15 +94,17 @@ string Patient::showPriority()
     switch (this->priority)
     {
     case 1:
-        return "Emergencia";
+        return "1. Emergencia";
     case 2:
-        return "Muito Urgente";
+        return "2. Muito Urgente";
     case 3:
-        return "Urgente";
+        return "3. Urgente";
     case 4:
-        return "Pouco urgente";
+        return "4. Pouco urgente";
+    case 5:
+        return "5. Pouco urgente";
     default:
-        return "Nao urgente";
+        return "Erro, prioridade não conhecida.";
     }
 }
 
@@ -144,7 +146,7 @@ void Patient::showPatient()
 {
     cout << this->id << " | " << this->name << " | " << this->age << " anos | "
          << this->complaint << " | " << ((this->priority == -1) ? "SMPRDD" : showPriority())
-         << " | " << this->arrival << " min. | " << this->timeReclassification << " min. | " << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare())+" min." : "NA") << " | " << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
+         << " | " << this->arrival << " min. | " << this->timeReclassification << " min. | " << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare()) + " min." : "NA") << " | " << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
          << getStagePatient() << endl;
     cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
 }
