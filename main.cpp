@@ -151,7 +151,7 @@ int main()
             break;
         }
         case 3:
-
+            cout << "Ainda nao implementando" << endl;
             break;
         case 4:
             fila.ListWaitingQueue();
@@ -222,11 +222,13 @@ void menuShift(EmergencyCareUnit *healthUnit)
     do
     {
         cout << "**********************************************************" << endl;
-        cout << "\n SubMenu Plantao " << endl;
+        cout << "\n SubMenu Plantao | " << ((!healthUnit->isEmpty() && healthUnit->getShiftLast().getShiftStatus()) ? healthUnit->getShiftLast().getShiftName() + " [relogio:" + to_string(healthUnit->getShiftLast().getShiftClock()) + " min.] " : " Sem plantao cadastrado ") << endl;
         cout << "**********************************************************" << endl;
         cout << "1 - Iniciar Plantao Padrao (0 a 360 minutos)" << endl;
         cout << "2 - Finalizar ultimo Plantao" << endl;
-        cout << "3 - Voltar ao menu anterior" << endl;
+        cout << "3 - Vizualizar relatorio do plantao" << endl;
+        cout << "4 - Vizualizar relatorio parcial deste plantao" << endl;
+        cout << "5 - Voltar ao menu anterior" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> option;
@@ -270,6 +272,12 @@ void menuShift(EmergencyCareUnit *healthUnit)
             messagesSucess("Plantao (" + healthUnit->getShiftLast().getShiftName() + ") finalizado com sucesso.");
             break;
         case 3:
+            cout << "Ainda não implementado - pode ser implementado nas classes plantao, historico, atendimento";
+            break;
+        case 4:
+            cout << "Ainda não implementado - pode ser implementado nas classes plantao, historico, atendimento";
+            break;
+        case 5:
             deleteTerminal();
             repeat = false;
             break;
@@ -405,10 +413,12 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
             cout << "Digite o prontuario: ";
             getline(cin, prontuario);
 
-            if (medicalCare->concludeHospitalEncounter(prontuario, idPaciente)) {
+            if (medicalCare->concludeHospitalEncounter(prontuario, idPaciente))
+            {
                 messagesSucess("Atendimento concluido com sucesso.");
             }
-            else{
+            else
+            {
                 messagesErrorsWarning("Paciente nao encontrado em atendimento.");
             }
 
@@ -416,7 +426,7 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
         }
         case 3:
             medicalCare->showPatientsInCare();
-        break;
+            break;
         case 4:
             repeat = false;
             break;
