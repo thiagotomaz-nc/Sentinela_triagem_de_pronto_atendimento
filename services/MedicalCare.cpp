@@ -13,24 +13,43 @@ void MedicalCare::callTheNextPatient(Patient *patient)
     this->listOfPatientsEncounters.push_back(patient);
 }
 
-bool MedicalCare::concludeHospitalEncounter(string medicalReport, Patient *patient)
+bool MedicalCare::concludeHospitalEncounter(string medicalReport, int patientId)
 {
-    // atribuir ao paciente tal, os medicamentos
-    patient->setMedicalRecord(medicalReport);
+    Patient *patientFound = nullptr;
 
-    for (Patient *patient : this->listOfPatientsEncounters)
-    {
-
-        if (patient->getId() == patient->getId())
+    for (Patient *patient : listOfPatientsEncounters){
+        if (patient->getId() == patientId)
         {
-            this->listOfPatientsEncounters.remove(patient);
-            // erase -> remove pelo indice
-            //  this->listOfPatientsEncounters.erase(indice);
-            return true;
+            patientFound = patient;
+            break;
         }
     }
-    
-    return false;
+
+    if (patientFound == nullptr){
+        return false;
+    }
+
+    patientFound->setMedicalRecord(medicalReport);
+    listOfPatientsEncounters.remove(patientFound);
+
+    return true;
+}
+
+void MedicalCare::showPatientsInCare()
+{
+    if (listOfPatientsEncounters.empty())
+    {
+        cout << "Nenhum paciente em atendimento." << endl;
+        return;
+    }
+
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
+    cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
+
+    for (Patient *patient : listOfPatientsEncounters)
+    {
+        patient->showPatient();
+    }
 }
 
 MedicalCare::~MedicalCare()

@@ -16,7 +16,10 @@ private:
 public:
     MedicalCare();
 
-    void callTheNextPatient(Patient *patient); //adiciona o paciente na lista de atendimento
+
+    void callTheNextPatient(Patient *patient);
+    void showPatientsInCare();
+    bool concludeHospitalEncounter(string medicalReport, int patientId);; //adiciona o paciente na lista de atendimento, por id
     bool concludeHospitalEncounter(string medicalReport, Patient *patient); // remove da lista de atendimento
    
     ~MedicalCare();

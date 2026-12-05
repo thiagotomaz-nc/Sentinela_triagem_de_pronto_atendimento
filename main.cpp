@@ -394,9 +394,29 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
             break;
         }
         case 2:
+        {
+            int idPaciente;
+            string prontuario;
+
+            cout << "Digite o ID do paciente que concluiu o atendimento: ";
+            cin >> idPaciente;
+            cin.ignore();
+
+            cout << "Digite o prontuario: ";
+            getline(cin, prontuario);
+
+            if (medicalCare->concludeHospitalEncounter(prontuario, idPaciente)) {
+                messagesSucess("Atendimento concluido com sucesso.");
+            }
+            else{
+                messagesErrorsWarning("Paciente nao encontrado em atendimento.");
+            }
+
             break;
+        }
         case 3:
-            break;
+            medicalCare->showPatientsInCare();
+        break;
         case 4:
             repeat = false;
             break;
