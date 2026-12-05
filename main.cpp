@@ -8,18 +8,18 @@
 
 #include <iostream>
 #include <vector>
-#include "enuns/enumPriorityColorTime.h"
+#include "enuns/enumPriorityTimeColor.h"
 
 using namespace std;
 
 // menus
-void menuShift(Shift * shift,EmergencyCareUnit * healthUnit);
-void menuMedicalCare(Shift *shift, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
+void menuShift(EmergencyCareUnit *healthUnit);
+void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
 
 // FUNCOES
 void patientReclassifyPriorityMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
-void shiftRegister(Shift *shift, EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
-void shiftAdvancedClock(Shift *shift);
+void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit);
 
 // configurações
 void deleteTerminal();
@@ -31,8 +31,7 @@ int main()
 {
     bool repeat = true;
     int response = 0;
-    EmergencyCareUnit healthUnit;
-    Shift shift;
+    EmergencyCareUnit healthUnit; // todos os plantões estão concentrados nessa classe;
     PriorityQueue fila;
     MedicalCare medicalCare;
     QueuePatientCareHistory queuePatientCareHistory;
@@ -44,7 +43,7 @@ int main()
     // criar um order, através dos produtos, podendo inclusive cadastrar novos produtos, editar, excluir (desativas), consultar
     do
     {
-        cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << " | " << ((!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus()) ? healthUnit.getShiftLast().getShiftName() + " [ relogio: " + to_string(shift.getShiftClock()) + " min. ]" : "Sem plantao cadastrado") << endl;
+        cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << " | " << ((!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus()) ? healthUnit.getShiftLast().getShiftName() + " [ relogio: " + to_string(healthUnit.getShiftLast().getShiftClock()) + " min. ]" : "Sem plantao cadastrado") << endl;
         cout << "**********************************************************" << endl;
         cout << "1 - Plantao" << endl;
         cout << "2 - Cadastrar Paciente" << endl;
@@ -52,7 +51,8 @@ int main()
         cout << "\n4 - Fila de Espera" << endl;
         cout << "5 - Proximo da fila" << endl;
         cout << "6 - Registrar desistencia" << endl;
-        cout << "7 - Desfazer ultima acao\n" << endl;
+        cout << "7 - Desfazer ultima acao\n"
+             << endl;
         cout << "8 - Atendimento" << endl;
         cout << "9 - Avancar o Relogio" << endl;
         cout << "10 - Limpar terminal" << endl;
@@ -61,20 +61,20 @@ int main()
         cout << "Digite a opcao desejada: ";
         cin >> response;
 
-
         switch (response)
         {
         case 1:
-            menuShift(&shift, &healthUnit);
+            menuShift(&healthUnit);
             break;
         case 2:
+        {
+            if (healthUnit.isEmpty()) // obrigatorio cadastrar um plantao para cadastrar paciente
             {
-                if (!shift.getShiftStatus()) // obrigatorio cadastrar um plantao para cadastrar paciente
-                {
-                    messagesErrorsWarning("Nao ha plantao em andamento. Cadastre um Plantao abaixo antes de iniciar");
-                    continue;
-                }
-
+                messagesErrorsWarning("Nao ha plantao em andamento. Cadastre um Plantao abaixo antes de iniciar");
+                continue;
+            }
+            else if (healthUnit.getShiftLast().getShiftStatus())
+            {
                 cout << "\n**********************************************************" << endl;
                 cout << "Menu - Dados do paciente" << endl;
                 cout << "**********************************************************" << endl;
@@ -115,6 +115,7 @@ int main()
 
                     if (prioridade > 0 && prioridade < 6)
                     {
+
                         break;
                     }
                     else
@@ -129,9 +130,10 @@ int main()
                     nome,
                     idade,
                     queixa,
-                    prioridade,
-                    shift.getShiftClock(), // para a chegada, no momento (implementar depois)
+                    healthUnit.getShiftLast().getShiftClock(), // para a chegada, no momento (implementar depois)
                     StageOfPatientCare::FILA_PRIORIDADE);
+
+                paciente.setPriority(prioridade);
 
                 fila.RegisterArrival(paciente);
 
@@ -139,46 +141,63 @@ int main()
 
                 // shift.AdvanceClock(1);
                 fila.ListWaitingQueue();
-                break;
             }
+            else
+            {
+                messagesErrorsWarning("Nao ha plantao ativo. Ative um Plantao para continuar o cadastro de paciente!");
+                continue;
+            }
+
+            break;
+        }
         case 3:
 
             break;
         case 4:
             fila.ListWaitingQueue();
             break;
-        case 5:{
+        case 5:
+        {
             Patient patient = fila.consultNext();
-            if (patient.getId() > -1){
-                cout<<"\n";
+            if (patient.getId() > -1)
+            {
+                cout << "\n";
                 patient.headShowPatient();
                 patient.showPatient();
-            }else{
+            }
+            else
+            {
                 messagesErrorsWarning("Nao existem paciente na fila.");
             }
             break;
         }
         case 6:
-            cout << "Ainda nao implementando"<<endl;
+            cout << "Ainda nao implementando" << endl;
             break;
         case 7:
             cout << "Ainda nao implementando" << endl;
             break;
         case 8:
-            menuMedicalCare(&shift, &fila, &medicalCare, &queuePatientCareHistory);
+        {
+            menuMedicalCare(&healthUnit, &fila, &medicalCare, &queuePatientCareHistory);
             break;
-        case 9:{
-            if (shift.getShiftStatus())
+        }
+
+        case 9:
+        {
+            if (!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus())
             {
-                shiftAdvancedClock(&shift);
-            }else{
+                shiftAdvancedClock(&healthUnit);
+            }
+            else
+            {
                 messagesErrorsWarning("Nenhum plantao iniciado, por favor inicie um plantao, opcao 1.");
             }
 
             break;
         }
         case 10:
-           deleteTerminal();
+            deleteTerminal();
             break;
         case 11:
             repeat = false;
@@ -194,10 +213,11 @@ int main()
 // =======================================================
 // MENU CADASTRAR plantões
 // =======================================================
-void menuShift(Shift *shift, EmergencyCareUnit *healthUnit)
+void menuShift(EmergencyCareUnit *healthUnit)
 {
     bool repeat = true;
     int option = -1;
+    Shift shift;
 
     do
     {
@@ -221,9 +241,9 @@ void menuShift(Shift *shift, EmergencyCareUnit *healthUnit)
         {
         case 1:
         {
-            if (shift->getShiftStatus())
+            if (!healthUnit->isEmpty() && healthUnit->getShiftLast().getShiftStatus())
             {
-                messagesErrorsWarning("Plantao (" + shift->getShiftName() + ") em andamento. Inicio plantao: [ " + to_string(shift->getShiftStartTime()) + " ] minutos - fim previsto: [ " + to_string(shift->getShiftEndTime()) + " ] minutos\nImpossivel iniciar outro plantao antes de encerrar o anterior.");
+                messagesErrorsWarning("Plantao (" + healthUnit->getShiftLast().getShiftName() + ") em andamento. Inicio plantao: [ " + to_string(healthUnit->getShiftLast().getShiftStartTime()) + " ] minutos - fim previsto: [ " + to_string(healthUnit->getShiftLast().getShiftEndTime()) + " ] minutos\nImpossivel iniciar outro plantao antes de encerrar o anterior.");
                 break;
             }
 
@@ -231,23 +251,23 @@ void menuShift(Shift *shift, EmergencyCareUnit *healthUnit)
             int horarioInicio = 0;
             int horarioFim = 360;
 
-            string nomePlantao = "Plantao " + to_string(healthUnit->getCountListShifts()+1);
+            string nomePlantao = "Plantao " + to_string(healthUnit->getCountListShifts() + 1);
 
-            shiftRegister(shift, healthUnit, horarioInicio, horarioFim, nomePlantao);
+            shiftRegister(healthUnit, horarioInicio, horarioFim, nomePlantao);
             repeat = false;
             break;
         }
 
         case 2:
             deleteTerminal();
-            if (!shift->getShiftStatus())
+            if (!healthUnit->isEmpty() && !healthUnit->getShiftLast().getShiftStatus())
             {
                 messagesErrorsWarning("Nao ha plantao em andamento para finalizar.");
                 break;
             }
 
-            shift->shiftClose();
-            messagesSucess("Plantao (" + shift->getShiftName() + ") finalizado.");
+            healthUnit->getShiftLast().shiftClose();
+            messagesSucess("Plantao (" + healthUnit->getShiftLast().getShiftName() + ") finalizado com sucesso.");
             break;
         case 3:
             deleteTerminal();
@@ -261,26 +281,29 @@ void menuShift(Shift *shift, EmergencyCareUnit *healthUnit)
     } while (repeat);
 }
 
-void shiftAdvancedClock(Shift *shift)
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit)
 {
     bool response = true;
     int option = -1;
 
+    if (healthUnit->getShiftLast().getShiftClock() > healthUnit->getShiftLast().getShiftEndTime())
+    {
+        messagesErrorsWarning("O tempo expirou, por favor feche esse pantlao e inicie outro!");
+        response = false;
+    }
 
-    do
+    while (response)
     {
         cout << "\n******************************************************************************************************" << endl;
         cout << "SubMenu Avancar relogio " << endl;
         cout << "******************************************************************************************************" << endl;
-        cout << "1 - Digite o total de minutos que deseja avancar o relogio ou digite zero para voltar ao menu anterior " << endl;
-        cout << "----------------------------------------------" << endl;
-        cout << "\nDigite a opcao desejada: ";
+        cout << "Digite o total de minutos que deseja avancar o relogio ou digite zero para voltar ao menu anterior >>> " << endl;
         cin >> option;
 
         if (option > 0)
         {
-            shift->AdvanceClock(option);
-            messagesSucess("Hora atual [ " + to_string(shift->getShiftClock()) + " ] minutos. Adicionado ( +" + to_string(option) + " ) minutos. ");
+            healthUnit->getShiftLast().AdvanceClock(option);
+            messagesSucess("Hora atual [ " + to_string(healthUnit->getShiftLast().getShiftClock()) + " ] minutos. Adicionado ( +" + to_string(option) + " ) minutos. ");
             response = false;
         }
         else if (option < 0)
@@ -291,36 +314,35 @@ void shiftAdvancedClock(Shift *shift)
         else
         {
             response = false;
-
         }
-
-    } while (response);
+    }
 }
 
-void shiftRegister(Shift *shift, EmergencyCareUnit *healthUnit,int horarioInicio, int horarioFim, string nameShift)
+void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFim, string nameShift)
 {
 
     // sobrescreve os horarios
-    shift->setShiftStartTime(horarioInicio);
-    shift->setShiftEndTime(horarioFim);
+    Shift shift;
+    shift.setShiftStartTime(horarioInicio);
+    shift.setShiftEndTime(horarioFim);
 
-    shift->setShiftName(nameShift);
-    shift->shiftToStart();
+    shift.setShiftName(nameShift);
+    shift.shiftToStart();
 
-    healthUnit->AddListShifts(*shift);
+    healthUnit->AddListShifts(shift);
 
     deleteTerminal();
 
     messagesSucess(
-        "O (" + shift->getShiftName() + ") foi iniciado com sucesso em " + shift->getShiftDateBR() +
-        ". Inicio: " + to_string(shift->getShiftStartTime()) +
-        " minutos; fim: " + to_string(shift->getShiftEndTime()) + " minutos.");
+        "O (" + healthUnit->getShiftLast().getShiftName() + ") foi iniciado com sucesso em " + healthUnit->getShiftLast().getShiftDateBR() +
+        ". Inicio: " + to_string(healthUnit->getShiftLast().getShiftStartTime()) +
+        " minutos; fim: " + to_string(healthUnit->getShiftLast().getShiftEndTime()) + " minutos.");
 }
 
 // =======================================================
 // MENU ATENDIMENTOS
 // =======================================================
-void menuMedicalCare(Shift *shift, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory)
+void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory)
 {
     // criar um order, através dos produtos, podendo inclusive cadastrar novos produtos, editar, excluir (desativas), consultar
     bool repeat = true;

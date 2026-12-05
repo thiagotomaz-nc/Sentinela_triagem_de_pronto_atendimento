@@ -6,6 +6,7 @@ using namespace std;
 #include <string>
 #include <iostream>
 #include "../enuns/enumStageOfPatientCare.h"
+#include "../enuns/enumPriorityTimeColor.h"
 
 // uma classe que representa um nó de produtos;
 // representa um nó de uma lista encadeada de produto
@@ -17,7 +18,7 @@ private:
     string name;
     int age;
     string complaint;
-    int priority;
+    PriorityTimeColor priority;
     int arrival;
     int timeReclassification;
     int timeMedicalCare;
@@ -26,7 +27,7 @@ private:
 
 public:
     Patient(); // construtor vazio;
-    Patient(int id, const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient); // Item(const Item& copyItem); // construtor parametrizado
+    Patient(int id, const string &name, int age, const string &complaint, int arrival, StageOfPatientCare statusPatient); // Item(const Item& copyItem); // construtor parametrizado
 
     int getId() const;
     void setId(int newId);

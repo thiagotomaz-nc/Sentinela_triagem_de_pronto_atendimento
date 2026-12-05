@@ -5,13 +5,12 @@
 Patient::Patient() { this->id = -1; }
 
 // Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient){} // construtor parametrizado
-Patient::Patient(int id, const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient)
+Patient::Patient(int id, const string &name, int age, const string &complaint, int arrival, StageOfPatientCare statusPatient)
 {
     this->id = id;
     this->name = name;
     this->age = age;
     this->complaint = complaint;
-    this->priority = priority;
     this->arrival = arrival;
     this->stagePatient = statusPatient;
     this->timeReclassification = arrival;
@@ -87,22 +86,22 @@ int Patient::getTimeMedicalCare()
 
 int Patient::getPriority() const
 {
-    return this->priority;
+    return static_cast<int>(this->priority);
 }
 string Patient::showPriority()
 {
     switch (this->priority)
     {
-    case 1:
-        return "1. Emergencia";
-    case 2:
-        return "2. Muito Urgente";
-    case 3:
-        return "3. Urgente";
-    case 4:
-        return "4. Pouco urgente";
-    case 5:
-        return "5. Pouco urgente";
+    case PriorityTimeColor::VERMELHO:
+        return "1. Emergencia [" +  to_string(static_cast<int>(PriorityTimeColor::VERMELHO)) +"] min. ";
+    case PriorityTimeColor::LARANJA:
+        return "2. Muito Urgente [" + to_string(static_cast<int>(PriorityTimeColor::LARANJA)) + "] min. ";
+    case PriorityTimeColor::AMARELO:
+        return "3. Urgente [" + to_string(static_cast<int>(PriorityTimeColor::AMARELO)) + "] min. ";
+    case PriorityTimeColor::VERDE:
+        return "4. Pouco urgente [" + to_string(static_cast<int>(PriorityTimeColor::VERDE)) + "] min. ";
+    case PriorityTimeColor::AZUL:
+        return "5. Pouco urgente [" + to_string(static_cast<int>(PriorityTimeColor::AZUL)) + "] min. ";
     default:
         return "Erro, prioridade não conhecida.";
     }
@@ -110,7 +109,26 @@ string Patient::showPriority()
 
 void Patient::setPriority(int newPriority)
 {
-    this->priority = newPriority;
+    switch (newPriority)
+    {
+    case 1:
+        PriorityTimeColor::VERMELHO;
+        break;
+    case 2:
+        this->priority =  PriorityTimeColor::LARANJA;
+        break;
+    case 3:
+         this->priority =  PriorityTimeColor::AMARELO;
+        break;
+    case 4:
+       this->priority =  PriorityTimeColor::VERDE;
+        break;
+    case 5:
+        this->priority =  PriorityTimeColor::AZUL;
+        break;
+    default:
+        return;
+    }
 }
 
 int Patient::getArrival() const
@@ -145,7 +163,7 @@ void Patient::setStagePatient(StageOfPatientCare newStagePatient)
 void Patient::showPatient()
 {
     cout << this->id << " | " << this->name << " | " << this->age << " anos | "
-         << this->complaint << " | " << ((this->priority == -1) ? "SMPRDD" : showPriority())
+         << this->complaint << " | " << ((getPriority() == -1) ? "SMPRDD" : showPriority())
          << " | " << this->arrival << " min. | " << this->timeReclassification << " min. | " << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare()) + " min." : "NA") << " | " << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
          << getStagePatient() << endl;
     cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;

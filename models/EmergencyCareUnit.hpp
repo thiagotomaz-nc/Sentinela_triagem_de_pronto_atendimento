@@ -24,7 +24,7 @@ public:
     int getCountListShifts();
 
     void AddListShifts(Shift shift);
-    Shift getShiftLast();
+    Shift& getShiftLast();
     bool isEmpty();
 
     ~EmergencyCareUnit();

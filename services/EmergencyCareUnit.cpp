@@ -16,7 +16,7 @@ string EmergencyCareUnit::getNameEmergencyCareUnit()
     return this->nameEmergencyCareUnit;
 }
 
-Shift EmergencyCareUnit::getShiftLast(){
+Shift& EmergencyCareUnit::getShiftLast(){
     return this->listShifts.back();
 }
 
