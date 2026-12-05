@@ -91,7 +91,7 @@ void PriorityQueue::ListWaitingQueue()
         copyArray[0] = copyArray.back();
         copyArray.pop_back();
         // remoção no inicio deve ser chamado o heapifyDouwn para reorganizar o heap;
-        siftDown(&copyArray, --tempLength,0);
+        siftDown(&copyArray, --tempLength, 0);
     }
 
     cout << endl;
@@ -164,6 +164,8 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
             copyArray->at(index) = copyArray->at(indexDad);
             copyArray->at(indexDad) = temp;
             index = indexDad;
+
+            // AQUI VAI SER ALTEADO O VALOR DO INDICE PARA APONTAR PARA O VETOR PRINCIPAL;
         }
         else
         {
@@ -199,7 +201,10 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index)
     }
 
     if (indexMaximumPriorityPatient != index)
-    { // realiza-se a troca do antigo maior pelo novo valor
+    { // realiza-se a troca do antigo paciente com maior prioridade pelo novo paciente com prioridade nova;
+
+        //AQUI VAI SER ALTEADO O VALOR DO INDICE PARA APONTAR PARA O VETOR PRINCIPAL;
+
         Patient temp = copyArray->at(index);
         copyArray->at(index) = copyArray->at(indexMaximumPriorityPatient);
         copyArray->at(indexMaximumPriorityPatient) = temp;
