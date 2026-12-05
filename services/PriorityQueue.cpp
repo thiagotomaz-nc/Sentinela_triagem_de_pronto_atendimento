@@ -80,18 +80,19 @@ void PriorityQueue::ListWaitingQueue()
     }
 
     vector<Patient> copyArray = this->priorityPatientArray;
-    int tempLength = copyArray.size();
-    cout << "Total de " << tempLength << " paciente(s)" << endl;
+
+    cout << "Total de " << copyArray.size() << " paciente(s)" << endl;
+
     cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
     cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
 
-    while (tempLength > 0)
+    while (copyArray.size() > 0)
     {
         copyArray[0].showPatient();
         copyArray[0] = copyArray.back();
         copyArray.pop_back();
         // remoção no inicio deve ser chamado o heapifyDouwn para reorganizar o heap;
-        siftDown(&copyArray, --tempLength, 0);
+        siftDown(&copyArray, copyArray.size(), 0);
     }
 
     cout << endl;
@@ -133,11 +134,14 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
         Patient patient = copyArray->at(index);
         Patient dad = copyArray->at(indexDad);
 
+
+
         bool switchPatients = false;
 
         // 1.A.prioridade < B.prioridade(número menor = mais grave);
         if (patient.getPriority() < dad.getPriority())
         {
+
             switchPatients = true;
         }
         // 2. As prioridades são iguais e ...
@@ -146,13 +150,16 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
             // 2.1  A.chegada < B.chegada.
             if (patient.getArrival() < dad.getArrival())
             {
+
                 switchPatients = true;
             }
-            // 2.2 A.id < B.id.
+
             else if (patient.getArrival() == dad.getArrival())
             {
+                // 2.2 A.id < B.id.
                 if (patient.getId() < dad.getId())
                 {
+
                     switchPatients = true;
                 }
             }
@@ -160,11 +167,9 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
 
         if (switchPatients)
         {
-            Patient temp = copyArray->at(index);
-            copyArray->at(index) = copyArray->at(indexDad);
-            copyArray->at(indexDad) = temp;
+            copyArray->at(index) = dad;
+            copyArray->at(indexDad) = patient;
             index = indexDad;
-
             // AQUI VAI SER ALTEADO O VALOR DO INDICE PARA APONTAR PARA O VETOR PRINCIPAL;
         }
         else
@@ -179,7 +184,7 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
 // remoção de pacientes no inicio
 void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index)
 {
-    if (index <= 1)
+    if (size < 1)
     {
         return;
     }
