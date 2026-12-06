@@ -112,7 +112,7 @@ void Patient::setPriority(int newPriority)
     switch (newPriority)
     {
     case 1:
-        PriorityTimeColor::VERMELHO;
+        this->priority = PriorityTimeColor::VERMELHO;
         break;
     case 2:
         this->priority =  PriorityTimeColor::LARANJA;
