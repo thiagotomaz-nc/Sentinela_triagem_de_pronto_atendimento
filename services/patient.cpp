@@ -16,6 +16,7 @@ Patient::Patient(int id, const string &name, int age, const string &complaint, i
     this->timeReclassification = arrival;
     this->medicalRecord = "";
     this->timeMedicalCare = 0;
+    this->timeOfWaiting=0;
 }
 
 int Patient::getId() const
@@ -75,6 +76,16 @@ int Patient::getTimeReclassification()
     return this->timeReclassification;
 }
 
+void Patient::setTimeOfWaiting(int newTimeOfWaiting)
+{
+    this->timeOfWaiting = newTimeOfWaiting;
+}
+
+int Patient::getTimeOfWaiting()
+{
+    return this->timeOfWaiting;
+}
+
 void Patient::setTimeMedicalCare(int newTimeMedicalCare)
 {
     this->timeMedicalCare = newTimeMedicalCare;
@@ -88,12 +99,13 @@ int Patient::getPriority() const
 {
     return static_cast<int>(this->priority);
 }
+
 string Patient::showPriority()
 {
     switch (this->priority)
     {
     case PriorityTimeColor::VERMELHO:
-        return "1. Emergencia [" +  to_string(static_cast<int>(PriorityTimeColor::VERMELHO)) +"] min. ";
+        return "1. Emergencia [" + to_string(static_cast<int>(PriorityTimeColor::VERMELHO)) + "] min. ";
     case PriorityTimeColor::LARANJA:
         return "2. Muito Urgente [" + to_string(static_cast<int>(PriorityTimeColor::LARANJA)) + "] min. ";
     case PriorityTimeColor::AMARELO:
@@ -101,7 +113,7 @@ string Patient::showPriority()
     case PriorityTimeColor::VERDE:
         return "4. Pouco urgente [" + to_string(static_cast<int>(PriorityTimeColor::VERDE)) + "] min. ";
     case PriorityTimeColor::AZUL:
-        return "5. Pouco urgente [" + to_string(static_cast<int>(PriorityTimeColor::AZUL)) + "] min. ";
+        return "5. Nao urgente [" + to_string(static_cast<int>(PriorityTimeColor::AZUL)) + "] min. ";
     default:
         return "Erro, prioridade não conhecida.";
     }
@@ -115,16 +127,16 @@ void Patient::setPriority(int newPriority)
         this->priority = PriorityTimeColor::VERMELHO;
         break;
     case 2:
-        this->priority =  PriorityTimeColor::LARANJA;
+        this->priority = PriorityTimeColor::LARANJA;
         break;
     case 3:
-         this->priority =  PriorityTimeColor::AMARELO;
+        this->priority = PriorityTimeColor::AMARELO;
         break;
     case 4:
-       this->priority =  PriorityTimeColor::VERDE;
+        this->priority = PriorityTimeColor::VERDE;
         break;
     case 5:
-        this->priority =  PriorityTimeColor::AZUL;
+        this->priority = PriorityTimeColor::AZUL;
         break;
     default:
         return;
@@ -164,15 +176,18 @@ void Patient::showPatient()
 {
     cout << this->id << " | " << this->name << " | " << this->age << " anos | "
          << this->complaint << " | " << ((getPriority() == -1) ? "SMPRDD" : showPriority())
-         << " | " << this->arrival << " min. | " << this->timeReclassification << " min. | " << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare()) + " min." : "NA") << " | " << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
+         << " | " << this->arrival << " min. | "
+         << this->timeReclassification << " min. | " << this->timeOfWaiting << "  min. | "
+         << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare()) + " min." : "NA") << " | "
+         << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
          << getStagePatient() << endl;
     cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
 }
 
 void Patient::headShowPatient()
 {
-    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
-    cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  TEMPO DE ESPERA  |  PRONTUARIO  |  ESTAGIO" << endl;
+    cout << "-------------------------------------------------------------------------------------------------------------------------------------------------------------------" << endl;
 }
 
 Patient::~Patient() {}

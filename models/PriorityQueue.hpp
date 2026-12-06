@@ -15,8 +15,8 @@ using namespace std;
 class PriorityQueue
 {
 private:
-    vector<Patient> priorityPatientArray;
-    int arrayPositionId[DEFAULT_SIZE_ARRAY_AUX];
+    vector<Patient> arrayPriorityPatient;
+    int arrayAuxPositionId[DEFAULT_SIZE_ARRAY_AUX];
 
 public:
     PriorityQueue();
@@ -24,7 +24,7 @@ public:
     Patient consultNext();
     bool ReclassifyPatient();
     bool RegisterWithdrawal(int idClient); // Registrar Desistencia
-    void ListWaitingQueue();   // Listar Fila de Espera - imprimir
+    void ListWaitingQueue();               // Listar Fila de Espera - imprimir
 
     bool removePatientBegin();    // remover paciente com maio prioridade de atendimento
     bool removePatientAnywhere(); // rermover paciente em qualquer lugar da fila
@@ -33,10 +33,11 @@ public:
     bool isEmpty();
 
     int heapParentDad(int index);
-    void siftUp(vector<Patient> *copyArray, int index);   // corrigir pai com filho
+    void siftUp(vector<Patient> *copyArray, int index);             // corrigir pai com filho
     void siftDown(vector<Patient> *copyArray, int size, int index); // corrigir descendo
-    void priorityUpdate();
-    void reclassifyWaitingPatients(int currentClock);
+    void priorityUpdatePatient(int id, int newPriority);            // Atualizar a priodidade do paciente
+    void priorityUpdatePatientTimeOfWainting(int newClock);         // Atualizar o tempo de espera de todos pacientes
+    void reclassifyPriorityOfPatients(int currentClock);
 
     ~PriorityQueue();
 };

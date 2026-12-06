@@ -17,13 +17,14 @@ private:
     int id; // Ponteiro para o produto cadastrado e exibido no menu
     string name;
     int age;
-    string complaint;
+    string complaint; // queixa
     PriorityTimeColor priority;
-    int arrival;
-    int timeReclassification;
-    int timeMedicalCare;
-    string medicalRecord;
-    StageOfPatientCare stagePatient;
+    int arrival; // chegda
+    int timeReclassification; // tempo de reclassificação
+    int timeOfWaiting;         // tempo de espera
+    int timeMedicalCare;      // hora de chamada para o atendimento
+    string medicalRecord; // prontuario
+    StageOfPatientCare stagePatient; // estagio do paciente
 
 public:
     Patient(); // construtor vazio;
@@ -47,10 +48,13 @@ public:
     void setTimeReclassification(int newTimeReclassification);
     int getTimeReclassification();
 
+    void setTimeOfWaiting(int newTimeOfWaiting);
+    int getTimeOfWaiting();
+
     void setTimeMedicalCare(int newTimeMedicalCare);
     int getTimeMedicalCare();
 
-    int getPriority() const;
+    int getPriority() const; // retorna o tempo maximo de espera de cada prioridade
     string showPriority();
     void setPriority(int newPriority);
 

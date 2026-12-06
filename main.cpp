@@ -15,9 +15,9 @@ using namespace std;
 // menus
 void menuShift(EmergencyCareUnit *healthUnit);
 void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
+void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId);
 
 // FUNCOES
-void patientReclassifyPriorityMenu(PriorityQueue &fila, Shift &shift, int &proximoId);
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
 void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue);
 
@@ -151,7 +151,7 @@ int main()
             break;
         }
         case 3:
-            cout << "Ainda nao implementando" << endl;
+            menuPatientReclassifyPriority(fila, proximoId);
             break;
         case 4:
             fila.ListWaitingQueue();
@@ -311,7 +311,10 @@ void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQu
         if (option > 0)
         {
             healthUnit->getShiftLast().AdvanceClock(option);
-            priorityQueue.reclassifyWaitingPatients(healthUnit->getShiftLast().getShiftClock());
+
+            priorityQueue.priorityUpdatePatientTimeOfWainting(healthUnit->getShiftLast().getShiftClock());
+            priorityQueue.reclassifyPriorityOfPatients(healthUnit->getShiftLast().getShiftClock());
+
             messagesSucess("Hora atual [ " + to_string(healthUnit->getShiftLast().getShiftClock()) + " ] minutos. Adicionado ( +" + to_string(option) + " ) minutos. ");
             response = false;
         }
@@ -381,7 +384,7 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
 
             Patient pacienteChamado = priorityQueue->consultNext();
             pacienteChamado.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
-
+            
             if (priorityQueue->removePatientBegin())
             {
                 queuePatientCareHistory->enqueue(pacienteChamado);
@@ -391,8 +394,9 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
                     << "\n---------------------------------------------------------\n";
                 cout << "Paciente chamado: " << pacienteChamado.getName()
                      << " | ID: " << pacienteChamado.getId()
-                     << " | Prioridade: " << pacienteChamado.showPriority() << "\n";
-                cout << "Status: Em atendimento\n";
+                     << " | Prioridade: " << pacienteChamado.showPriority()
+                     << " | Tempo de espera: " << pacienteChamado.getTimeOfWaiting() << " min. \n";
+                cout << "Status: "<<pacienteChamado.getStagePatient()<< "\n";
                 cout << "---------------------------------------------------------\n\n";
             }
             else
@@ -438,9 +442,77 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
     } while (repeat);
 }
 // =======================================================
-// MENU CADASTRAR patient
+// MENU PATIENT
 // =======================================================
+void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId)
+{
+    bool repeat = true;
+    int option = -1;
 
+    if (fila.isEmpty())
+    {
+        messagesErrorsWarning("Fila de prioridade vazia.");
+        repeat = false;
+    }
+
+    while (repeat)
+    {
+        cout << "\n******************************************************************************************************" << endl;
+        cout << "SubMenu ATUALIZAR A PRIORIDADE DO PACIENTE " << endl;
+        cout << "******************************************************************************************************" << endl;
+        cout << "Informe o ID do cliente ou digite 0 para voltar ao menu anterior >>> " << endl;
+
+        cin >> option;
+
+        if (option == 0)
+        {
+            repeat = false;
+        }
+        if (option > 0)
+        {
+
+            if (option > proximoId - 1)
+            {
+                messagesErrorsWarning("O id nao pode ser maior que os Ids dos pacientes cadastrados!");
+                continue;
+            }
+
+            int prioridade = -1;
+
+            while (true)
+            {
+                cout << "---------------------------------------------- " << endl;
+                cout << "Lista de Prioridades " << endl;
+                cout << "---------------------------------------------- " << endl;
+                cout << "1 - Emergencia [Vermelho]" << endl;
+                cout << "2 - Muito urgente [Laranja] " << endl;
+                cout << "3 - Urgente [Amarelo]" << endl;
+                cout << "4 - Pouco urgente [Verde] " << endl;
+                cout << "5 - Nao urgente [Azul]" << endl;
+                cout << "6 - Voltar ao menu principal" << endl;
+                cout << "---------------------------------------------- " << endl;
+                cout << "Informe a prioridade do paciente: ";
+                cin >> prioridade;
+
+                if (prioridade == 6)
+                {
+                    repeat = false;
+                    break;
+                }
+                if (prioridade > 0 && prioridade < 6)
+                {
+                    fila.priorityUpdatePatient(option, prioridade);
+                    repeat = false;
+                    break;
+                }
+                else
+                {
+                    messagesErrorsWarning("A prioridade deve esta entre 0 e 5. Ou 6 para sair.");
+                }
+            }
+        }
+    }
+}
 // =======================================================
 // CADASTROS PADRÕES
 // =======================================================
