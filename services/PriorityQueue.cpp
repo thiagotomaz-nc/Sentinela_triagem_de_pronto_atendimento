@@ -292,13 +292,18 @@ void PriorityQueue::reclassifyPriorityOfPatients(int currentClock)
         // nextPriotity = a zero pode jogar varios pacientes para atendimento imediato;
         if (patient.getTimeOfWaiting() > patient.getPriority() && nextPriority != 0)
         {
-            patient.setTimeReclassification(currentClock-patient.getPriority());
+            patient.setTimeReclassification(currentClock);
             patient.setPriority(nextPriority);
             patient.setTimeOfWaiting(0);
         }
     }
 
-
+    // preciso atualizar novamente o head;
+    // O algoritmo começa no último nó não folha e executa siftDown até chegar à raiz
+    for (int index = getSize() / 2 - 1; index >= 0; --index)
+    {
+        siftDown(&this->arrayPriorityPatient, getSize(), index);
+    }
 }
 
 PriorityQueue::~PriorityQueue()
