@@ -10,7 +10,11 @@ bool PriorityQueue::RegisterArrival(Patient patient)
 {
     this->arrayPriorityPatient.push_back(patient);
     // aqui chamamos o metodo de reordenar
-    siftUp(&this->arrayPriorityPatient, getSize());
+
+
+    this->arrayAuxPositionId[this->arrayPriorityPatient.back().getId()-1] = getSize()-1;
+
+    siftUp(&this->arrayPriorityPatient, getSize()-1);
     return true;
 }
 
@@ -118,16 +122,12 @@ int PriorityQueue::heapParentDad(int length)
 void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
 {
     // TODO
+
     if (index < 1)
     {
         return;
     }
 
-    // declementa 1 unidade para corresponder ao indice do vetor;
-
-    int indexAux = (*copyArray).back().getId() - 1;
-    this->arrayAuxPositionId[indexAux] = --index;
-   
 
     // enquanto o indice for maior que zero a prioridade do pai for maior que a do filho, efetua-se a troca;
     while (index > 0)
@@ -177,16 +177,11 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
             this->arrayAuxPositionId[patient.getId() - 1] = indexDad;
 
             index = indexDad;
-            //cout << "\nTrocou: indice do paciente: " << this->arrayAuxPositionId[dad.getId() - 1] << " Indice posterior: " << this->arrayAuxPositionId[patient.getId() - 1] << endl;
+            // cout << "\nTrocou: indice do paciente: " << this->arrayAuxPositionId[dad.getId() - 1] << " Indice posterior: " << this->arrayAuxPositionId[patient.getId() - 1] << endl;
         }
         else
         {
             break;
-        }
-
-        for (size_t i = 0; i < this->arrayPriorityPatient.size(); i++)
-        {
-            cout << "id " << i + 1 << " aponta para o valor " << this->arrayAuxPositionId[i] << endl;
         }
     }
 }
@@ -206,13 +201,19 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index, bo
     int indexRightSheet = 2 * index + 2;
 
     if (indexLeftSheet < size &&
-        (copyArray->at(indexLeftSheet).getPriority() < copyArray->at(indexMaximumPriorityPatient).getPriority() || ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && (copyArray->at(indexLeftSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival())) || ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && copyArray->at(indexLeftSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexLeftSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
+        (copyArray->at(indexLeftSheet).getPriority() < copyArray->at(indexMaximumPriorityPatient).getPriority() ||
+         ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) &&
+          (copyArray->at(indexLeftSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival())) ||
+         ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && copyArray->at(indexLeftSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexLeftSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
     {
         indexMaximumPriorityPatient = indexLeftSheet;
     }
 
     if (indexRightSheet < size &&
-        (copyArray->at(indexRightSheet).getPriority() < copyArray->at(indexMaximumPriorityPatient).getPriority() || ((copyArray->at(indexRightSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && (copyArray->at(indexRightSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival())) || ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && copyArray->at(indexRightSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexRightSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
+        (copyArray->at(indexRightSheet).getPriority() < copyArray->at(indexMaximumPriorityPatient).getPriority() ||
+         ((copyArray->at(indexRightSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) &&
+          (copyArray->at(indexRightSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival())) ||
+         ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && copyArray->at(indexRightSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexRightSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
     {
         indexMaximumPriorityPatient = indexRightSheet;
     }
@@ -229,10 +230,10 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index, bo
 
         // AQUI VAI SER ALTEADO O VALOR DO INDICE PARA APONTAR PARA O VETOR PRINCIPAL;
         // Sempre vai ser 2 alterações na troca das posições, o index (indice do paciente) passa a apontar para o pai e o pai agora aponta para o indice do paciente;
-        if (updateArrayAux){
+        if (updateArrayAux)
+        {
             this->arrayAuxPositionId[copyArray->at(indexMaximumPriorityPatient).getId() - 1] = index;
             this->arrayAuxPositionId[temp.getId() - 1] = indexMaximumPriorityPatient;
-            cout << "Alterou no vetor principal";
         }
 
         siftDown(copyArray, size, indexMaximumPriorityPatient, updateArrayAux); // realizar outro siftDown com o valor maior, para saber se existe alguma folha desordenada
@@ -254,14 +255,26 @@ void PriorityQueue::priorityUpdatePatient(int id, int newPriority)
     }
 
     cout << "Paciente com id: " << id << " - Com o valor de " << this->arrayAuxPositionId[idIndex] << endl;
-    // this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].setPriority(newPriority);
-    cout << "Nome do paciente a ser atualizado a prioridade: " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getName() << " - com a nova prioridade: " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].showPriority() << endl;
-    // 1.receber o id do cliente por parametro
-    // 2.pesquisar no vetor auxiliar - Id = Indice do vetor auxiliar
-    // 3.pegar valor que esta no vetor auxiliar para acessar o valor de vetor de prioridade
-    // 4.atualizo a prioridade da fila de prioridade
+    this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].setPriority(newPriority);
+    // cout << "Nome do paciente a ser atualizado a prioridade: " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getName() << " - com a nova prioridade: " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].showPriority() << endl;
+    //  1.receber o id do cliente por parametro
+    //  2.pesquisar no vetor auxiliar - Id = Indice do vetor auxiliar
+    //  3.pegar valor que esta no vetor auxiliar para acessar o valor de vetor de prioridade
+    //  4.atualizo a prioridade da fila de prioridade
+    cout << "COmparando o paciente " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getName() << " - " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getPriority();
 
-    // heapify();
+    cout << " com  o pai " << this->arrayPriorityPatient[heapParentDad(this->arrayAuxPositionId[idIndex])].getName() << " - " << this->arrayPriorityPatient[heapParentDad(this->arrayAuxPositionId[idIndex])].getPriority();
+
+    if (this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getPriority() < this->arrayPriorityPatient[heapParentDad(this->arrayAuxPositionId[idIndex])].getPriority())
+    {
+        siftUp(&this->arrayPriorityPatient, this->arrayAuxPositionId[idIndex]);
+        cout << "Chamou o siftUP";
+    }
+    else
+    {
+        cout << "Chamou o siftDown";
+        siftDown(&this->arrayPriorityPatient, getSize(), this->arrayAuxPositionId[idIndex], true);
+    }
 }
 
 // atualizar o tempo de espera de todos os pacientes
