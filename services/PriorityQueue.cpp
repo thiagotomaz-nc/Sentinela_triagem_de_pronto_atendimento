@@ -218,8 +218,8 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index)
     }
 
     if (indexMaximumPriorityPatient != index)
-    {                                                                                                                                        // realiza-se a troca do antigo paciente com maior prioridade pelo novo paciente com prioridade nova;
-       // cout << "COMPARANDO " << copyArray->at(indexMaximumPriorityPatient).getName() << " COM  " << copyArray->at(index).getName() << endl; // filho da direita
+    { // realiza-se a troca do antigo paciente com maior prioridade pelo novo paciente com prioridade nova;
+      // cout << "COMPARANDO " << copyArray->at(indexMaximumPriorityPatient).getName() << " COM  " << copyArray->at(index).getName() << endl; // filho da direita
 
         // AQUI VAI SER ALTEADO O VALOR DO INDICE PARA APONTAR PARA O VETOR PRINCIPAL;
 
@@ -270,36 +270,47 @@ void PriorityQueue::reclassifyPriorityOfPatients(int currentClock)
     // A prioridade emergencia não é atualizado
     for (Patient &patient : this->arrayPriorityPatient)
     {
-        int nextPriority;
-
-        switch (patient.getPriority())
+        while (true)
         {
-        case static_cast<int>(PriorityTimeColor::AZUL):
-            nextPriority = 4;
-            break;
-        case static_cast<int>(PriorityTimeColor::VERDE):
-            nextPriority = 3;
-            break;
-        case static_cast<int>(PriorityTimeColor::AMARELO):
-            nextPriority = 2;
-            break;
-            // Não existe transição do laranja para o vermelho, motivo ocasionar varias atendimetos imediatos de uma vez, congestionando o sistema
-        default:
-            nextPriority = 0;
-            break;
-        }
+            int timeLimit;
+            int nextPriority;
 
-        // nextPriotity = a zero pode jogar varios pacientes para atendimento imediato;
-        if (patient.getTimeOfWaiting() > patient.getPriority() && nextPriority != 0)
-        {
-            patient.setTimeReclassification(currentClock);
+            switch (patient.getPriority())
+            {
+            case static_cast<int>(PriorityTimeColor::AZUL):
+                timeLimit = static_cast<int>(PriorityTimeColor::AZUL);
+                nextPriority = 4;
+                break;
+            case static_cast<int>(PriorityTimeColor::VERDE):
+                timeLimit = static_cast<int>(PriorityTimeColor::VERDE);
+                nextPriority = 3;
+                break;
+            case static_cast<int>(PriorityTimeColor::AMARELO):
+                timeLimit = static_cast<int>(PriorityTimeColor::AMARELO);
+                nextPriority = 2;
+                break;
+            case static_cast<int>(PriorityTimeColor::LARANJA):
+                timeLimit = static_cast<int>(PriorityTimeColor::LARANJA);
+                nextPriority = 1;
+                break;
+            default:
+                timeLimit = 0;
+                nextPriority = 0;
+                break;
+            }
+
+            if (timeLimit == 0 || currentClock - patient.getTimeReclassification() < timeLimit)
+            {
+                break;
+            }
+
             patient.setPriority(nextPriority);
-            patient.setTimeOfWaiting(0);
+            patient.setTimeReclassification(patient.getTimeReclassification() + timeLimit);
         }
+        patient.setTimeOfWaiting(
+            currentClock - patient.getTimeReclassification());
     }
 
-    // preciso atualizar novamente o head;
-    // O algoritmo começa no último nó não folha e executa siftDown até chegar à raiz
     for (int index = getSize() / 2 - 1; index >= 0; --index)
     {
         siftDown(&this->arrayPriorityPatient, getSize(), index);

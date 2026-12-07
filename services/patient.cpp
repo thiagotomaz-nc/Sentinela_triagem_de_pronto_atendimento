@@ -94,7 +94,7 @@ int Patient::getTimeMedicalCare()
 {
     return this->timeMedicalCare;
 }
-
+// retorna o valor em minutos 0 - 10 - 60 - 120 - 240
 int Patient::getPriority() const
 {
     return static_cast<int>(this->priority);

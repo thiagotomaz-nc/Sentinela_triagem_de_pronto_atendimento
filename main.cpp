@@ -315,7 +315,8 @@ void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQu
             // o ideal seria um for, para sicronizar os pacientes a cada interação de 1 minuto;
             priorityQueue.priorityUpdatePatientTimeOfWainting(healthUnit->getShiftLast().getShiftClock());
 
-            for (size_t i = 0; i < option;i++){
+            for (size_t i = 0; i < option; i++)
+            {
                 priorityQueue.reclassifyPriorityOfPatients(healthUnit->getShiftLast().getShiftClock());
             }
 
@@ -400,7 +401,7 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
                      << " | ID: " << pacienteChamado.getId()
                      << " | Prioridade: " << pacienteChamado.showPriority()
                      << " | Tempo de espera: " << pacienteChamado.getTimeOfWaiting() << " min. \n";
-                cout << "Status: "<<pacienteChamado.getStagePatient()<< "\n";
+                cout << "Status: " << pacienteChamado.getStagePatient() << "\n";
                 cout << "---------------------------------------------------------\n\n";
             }
             else
