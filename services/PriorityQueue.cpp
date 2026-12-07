@@ -256,23 +256,18 @@ void PriorityQueue::priorityUpdatePatient(int id, int newPriority)
 
     cout << "Paciente com id: " << id << " - Com o valor de " << this->arrayAuxPositionId[idIndex] << endl;
     this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].setPriority(newPriority);
-    // cout << "Nome do paciente a ser atualizado a prioridade: " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getName() << " - com a nova prioridade: " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].showPriority() << endl;
+
     //  1.receber o id do cliente por parametro
     //  2.pesquisar no vetor auxiliar - Id = Indice do vetor auxiliar
     //  3.pegar valor que esta no vetor auxiliar para acessar o valor de vetor de prioridade
     //  4.atualizo a prioridade da fila de prioridade
-    cout << "COmparando o paciente " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getName() << " - " << this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getPriority();
-
-    cout << " com  o pai " << this->arrayPriorityPatient[heapParentDad(this->arrayAuxPositionId[idIndex])].getName() << " - " << this->arrayPriorityPatient[heapParentDad(this->arrayAuxPositionId[idIndex])].getPriority();
 
     if (this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getPriority() < this->arrayPriorityPatient[heapParentDad(this->arrayAuxPositionId[idIndex])].getPriority())
     {
         siftUp(&this->arrayPriorityPatient, this->arrayAuxPositionId[idIndex]);
-        cout << "Chamou o siftUP";
     }
     else
     {
-        cout << "Chamou o siftDown";
         siftDown(&this->arrayPriorityPatient, getSize(), this->arrayAuxPositionId[idIndex], true);
     }
 }
@@ -309,10 +304,6 @@ void PriorityQueue::reclassifyPriorityOfPatients(int currentClock)
             case static_cast<int>(PriorityTimeColor::AMARELO):
                 timeLimit = static_cast<int>(PriorityTimeColor::AMARELO);
                 nextPriority = 2;
-                break;
-            case static_cast<int>(PriorityTimeColor::LARANJA):
-                timeLimit = static_cast<int>(PriorityTimeColor::LARANJA);
-                nextPriority = 1;
                 break;
             default:
                 timeLimit = 0;
