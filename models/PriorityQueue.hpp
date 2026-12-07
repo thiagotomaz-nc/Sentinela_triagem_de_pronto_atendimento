@@ -34,7 +34,7 @@ public:
 
     int heapParentDad(int index);
     void siftUp(vector<Patient> *copyArray, int index);             // corrigir pai com filho
-    void siftDown(vector<Patient> *copyArray, int size, int index); // corrigir descendo
+    void siftDown(vector<Patient> *copyArray, int size, int index, bool updateArrayAux); // corrigir descendo
     void priorityUpdatePatient(int id, int newPriority);            // Atualizar a priodidade do paciente
     void priorityUpdatePatientTimeOfWainting(int newClock);         // Atualizar o tempo de espera de todos pacientes
     void reclassifyPriorityOfPatients(int currentClock);
