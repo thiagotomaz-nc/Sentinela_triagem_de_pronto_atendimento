@@ -315,10 +315,7 @@ void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQu
             // o ideal seria um for, para sicronizar os pacientes a cada interação de 1 minuto;
             priorityQueue.priorityUpdatePatientTimeOfWainting(healthUnit->getShiftLast().getShiftClock());
 
-            for (size_t i = 0; i < option; i++)
-            {
-                priorityQueue.reclassifyPriorityOfPatients(healthUnit->getShiftLast().getShiftClock());
-            }
+            priorityQueue.reclassifyPriorityOfPatients(healthUnit->getShiftLast().getShiftClock());
 
             messagesSucess("Hora atual [ " + to_string(healthUnit->getShiftLast().getShiftClock()) + " ] minutos. Adicionado ( +" + to_string(option) + " ) minutos. ");
             response = false;
