@@ -11,10 +11,9 @@ bool PriorityQueue::RegisterArrival(Patient patient)
     this->arrayPriorityPatient.push_back(patient);
     // aqui chamamos o metodo de reordenar
 
+    this->arrayAuxPositionId[this->arrayPriorityPatient.back().getId() - 1] = getSize() - 1;
 
-    this->arrayAuxPositionId[this->arrayPriorityPatient.back().getId()-1] = getSize()-1;
-
-    siftUp(&this->arrayPriorityPatient, getSize()-1);
+    siftUp(&this->arrayPriorityPatient, getSize() - 1);
     return true;
 }
 
@@ -35,21 +34,75 @@ bool PriorityQueue::ReclassifyPatient()
 }
 
 // metodo responsavel por Registrar Desistencia, REMNOVE do HEAP, adiciona na fila de desistencia;
-bool PriorityQueue::RegisterWithdrawal(int idClient)
+Patient PriorityQueue::RegisterWithdrawal(int idClient)
 {
     if (isEmpty())
     {
-        return false;
+        return Patient();
+    }
+    int indexVetorAux = this->arrayAuxPositionId[idClient - 1];
+    Patient patient = this->arrayPriorityPatient[indexVetorAux];
+    this->arrayAuxPositionId[patient.getId() - 1] = -1; // passo o indice do paciente removido para -1;
+    cout << "Paciente removido " << patient.getName() << " - vetor auxiliar " << this->arrayAuxPositionId[patient.getId() - 1] << endl;
+
+    this->arrayPriorityPatient[indexVetorAux] = this->arrayPriorityPatient.back();
+    this->arrayAuxPositionId[this->arrayPriorityPatient[indexVetorAux].getId() - 1] = indexVetorAux; // atualizo a referencia do vetor auxiliar para corresponder ao novo indice
+
+    this->arrayPriorityPatient.pop_back();
+
+    if (indexVetorAux < getSize()){
+
+        optionSiftUpOrDown(indexVetorAux);
     }
 
-    // remover pelo indice = idCliente
-    // verificar o indice no vetor auxiliar
-    // pegar o paciente no vetor principal pelo indice armazenado no vetor auxiliar
-    // Pegar o paciente obtido  e colocar na lista de desistencia
-    // adicionar o ultimo paciente do vetor no lugar do paciente que foi removido;
-    // Se o paciente movido tiver mais prioridade que o pai, ordenar para cima sift-Up;
-    // Senão se o paciente movido tiver menos prioridade que os elementos filhos dele, ordenar para baixo sift-Down;
-    return true;
+
+    return patient;
+}
+
+// Decide se vai serefetuado um siftUp ou SiftDown
+void PriorityQueue::optionSiftUpOrDown(int indexArrayPriority)
+{
+    // Se estiver na raiz, só pode descer.
+    if (indexArrayPriority == 0)
+    {
+        siftDown(&this->arrayPriorityPatient, getSize(), indexArrayPriority, true);
+        return;
+    }
+
+    int indexDad = heapParentDad(indexArrayPriority);
+
+    Patient patient = this->arrayPriorityPatient[indexArrayPriority];
+    Patient dad = this->arrayPriorityPatient[indexDad];
+
+    bool switchPatients = false;
+
+    if (patient.getPriority() < dad.getPriority())
+    {
+        switchPatients = true;
+    }
+    else if (patient.getPriority() == dad.getPriority())
+    {
+        if (patient.getArrival() < dad.getArrival())
+        {
+            switchPatients = true;
+        }
+        else if (patient.getArrival() == dad.getArrival())
+        {
+            if (patient.getId() < dad.getId())
+            {
+                switchPatients = true;
+            }
+        }
+    }
+
+    if (switchPatients)
+    {
+        siftUp(&this->arrayPriorityPatient, indexArrayPriority);
+    }
+    else
+    {
+        siftDown(&this->arrayPriorityPatient, getSize(), indexArrayPriority, true);
+    }
 }
 
 // Reponsavel por remover o primeiro paciente do HEAP
@@ -128,7 +181,6 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
         return;
     }
 
-
     // enquanto o indice for maior que zero a prioridade do pai for maior que a do filho, efetua-se a troca;
     while (index > 0)
     {
@@ -191,7 +243,7 @@ void PriorityQueue::siftUp(vector<Patient> *copyArray, int index)
 // remoção de pacientes no inicio
 void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index, bool updateArrayAux)
 {
-    if (size < 1)
+    if (size < 2)
     {
         return;
     }
@@ -213,7 +265,7 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index, bo
         (copyArray->at(indexRightSheet).getPriority() < copyArray->at(indexMaximumPriorityPatient).getPriority() ||
          ((copyArray->at(indexRightSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) &&
           (copyArray->at(indexRightSheet).getArrival() < copyArray->at(indexMaximumPriorityPatient).getArrival())) ||
-         ((copyArray->at(indexLeftSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && copyArray->at(indexRightSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexRightSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
+         ((copyArray->at(indexRightSheet).getPriority() == copyArray->at(indexMaximumPriorityPatient).getPriority()) && copyArray->at(indexRightSheet).getArrival() == copyArray->at(indexMaximumPriorityPatient).getArrival() && (copyArray->at(indexRightSheet).getId() < copyArray->at(indexMaximumPriorityPatient).getId()))))
     {
         indexMaximumPriorityPatient = indexRightSheet;
     }
@@ -232,8 +284,8 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index, bo
         // Sempre vai ser 2 alterações na troca das posições, o index (indice do paciente) passa a apontar para o pai e o pai agora aponta para o indice do paciente;
         if (updateArrayAux)
         {
-            this->arrayAuxPositionId[copyArray->at(indexMaximumPriorityPatient).getId() - 1] = index;
-            this->arrayAuxPositionId[temp.getId() - 1] = indexMaximumPriorityPatient;
+            this->arrayAuxPositionId[copyArray->at(index).getId() - 1] = index;
+            this->arrayAuxPositionId[copyArray->at(indexMaximumPriorityPatient).getId() - 1] = indexMaximumPriorityPatient;
         }
 
         siftDown(copyArray, size, indexMaximumPriorityPatient, updateArrayAux); // realizar outro siftDown com o valor maior, para saber se existe alguma folha desordenada
@@ -257,19 +309,8 @@ void PriorityQueue::priorityUpdatePatient(int id, int newPriority)
     cout << "Paciente com id: " << id << " - Com o valor de " << this->arrayAuxPositionId[idIndex] << endl;
     this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].setPriority(newPriority);
 
-    //  1.receber o id do cliente por parametro
-    //  2.pesquisar no vetor auxiliar - Id = Indice do vetor auxiliar
-    //  3.pegar valor que esta no vetor auxiliar para acessar o valor de vetor de prioridade
-    //  4.atualizo a prioridade da fila de prioridade
-
-    if (this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].getPriority() < this->arrayPriorityPatient[heapParentDad(this->arrayAuxPositionId[idIndex])].getPriority())
-    {
-        siftUp(&this->arrayPriorityPatient, this->arrayAuxPositionId[idIndex]);
-    }
-    else
-    {
-        siftDown(&this->arrayPriorityPatient, getSize(), this->arrayAuxPositionId[idIndex], true);
-    }
+    // função que escolhe qual o ordenamento deve ser feito;
+    optionSiftUpOrDown(this->arrayAuxPositionId[idIndex]);
 }
 
 // atualizar o tempo de espera de todos os pacientes
@@ -318,11 +359,14 @@ void PriorityQueue::reclassifyPriorityOfPatients(int currentClock)
 
             patient.setPriority(nextPriority);
             patient.setTimeReclassification(patient.getTimeReclassification() + timeLimit);
+            cout << "\n ALERTA: Paciente: "<< patient.getName()<< " seu limite de tempo de espera excedeu, sua prioridade foi atualizada para "<< patient.showPriority() << endl;
         }
+
         patient.setTimeOfWaiting(
             currentClock - patient.getTimeReclassification());
     }
 
+    // O que esse trecho de código faz?
     for (int index = getSize() / 2 - 1; index >= 0; --index)
     {
         siftDown(&this->arrayPriorityPatient, getSize(), index, true);

@@ -16,6 +16,7 @@ using namespace std;
 void menuShift(EmergencyCareUnit *healthUnit);
 void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
 void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId);
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient);
 
 // FUNCOES
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
@@ -34,6 +35,7 @@ int main()
     EmergencyCareUnit healthUnit; // todos os plantões estão concentrados nessa classe;
     PriorityQueue fila;
     MedicalCare medicalCare;
+    LinkedListDropOutPatient linkedListDropOutPatient;
     QueuePatientCareHistory queuePatientCareHistory;
     int proximoId = 1; // atualizar conforme os cadastros
 
@@ -172,7 +174,7 @@ int main()
             break;
         }
         case 6:
-            cout << "Ainda nao implementando" << endl;
+            menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient);
             break;
         case 7:
             cout << "Ainda nao implementando" << endl;
@@ -501,7 +503,7 @@ void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId)
                     repeat = false;
                     break;
                 }
-                if (prioridade > 0 && prioridade < 6)
+                else if (prioridade > 0 && prioridade < 6)
                 {
                     fila.priorityUpdatePatient(option, prioridade);
                     repeat = false;
@@ -512,6 +514,48 @@ void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId)
                     messagesErrorsWarning("A prioridade deve esta entre 0 e 5. Ou 6 para sair.");
                 }
             }
+        }
+    }
+}
+
+// paaciente registrar desistencia
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient)
+{
+    bool repeat = true;
+    int option = -1;
+
+    if (fila.isEmpty())
+    {
+        messagesErrorsWarning("Fila de prioridade vazia.");
+        repeat = false;
+    }
+
+    while (repeat)
+    {
+        cout << "\n******************************************************************************************************" << endl;
+        cout << "SUBMENU REGISTRAR DESISTENCIA DO PACIENTE " << endl;
+        cout << "******************************************************************************************************" << endl;
+        cout << "Informe o ID do cliente desistente ou digite 0 para voltar ao menu anterior >>> " << endl;
+
+        cin >> option;
+
+        if (option > proximoId - 1)
+        {
+            messagesErrorsWarning("O id nao pode ser maior que os Ids dos pacientes cadastrados!");
+            continue;
+        }else if (option == 0)
+        {
+            repeat = false;
+        }
+        else if (option > 0)
+        {
+            Patient patient = fila.RegisterWithdrawal(option);
+
+            if (patient.getId()>0){
+                linkedListDropOutPatient.insertLinkedListDropOutPatient(patient);
+                messagesSucess("Paciente "+patient.getName()+" esta na lista de desistente.");
+            }
+
         }
     }
 }

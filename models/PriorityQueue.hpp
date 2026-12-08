@@ -23,7 +23,7 @@ public:
     bool RegisterArrival(Patient patient); // Registrar chegada do Paciente
     Patient consultNext();
     bool ReclassifyPatient();
-    bool RegisterWithdrawal(int idClient); // Registrar Desistencia
+    Patient RegisterWithdrawal(int idClient); // Registrar Desistencia
     void ListWaitingQueue();               // Listar Fila de Espera - imprimir
 
     bool removePatientBegin();    // remover paciente com maio prioridade de atendimento
@@ -38,6 +38,9 @@ public:
     void priorityUpdatePatient(int id, int newPriority);            // Atualizar a priodidade do paciente
     void priorityUpdatePatientTimeOfWainting(int newClock);         // Atualizar o tempo de espera de todos pacientes
     void reclassifyPriorityOfPatients(int currentClock);
+
+    void optionSiftUpOrDown(int indexArrayPriority);
+
 
     ~PriorityQueue();
 };
