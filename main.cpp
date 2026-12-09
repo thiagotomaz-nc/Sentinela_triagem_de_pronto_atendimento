@@ -44,7 +44,6 @@ int main()
     cout
         << endl;
 
-
     do
     {
         cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << " | " << ((!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus()) ? healthUnit.getShiftLast().getShiftName() + " [ relogio: " + to_string(healthUnit.getShiftLast().getShiftClock()) + " min. ]" : "Sem plantao cadastrado") << endl;
@@ -138,12 +137,25 @@ int main()
 
                 paciente.setPriority(prioridade);
 
-                fila.RegisterArrival(paciente);
+                if (paciente.getPriority() == 0)
+                {
+                    paciente.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
+                    paciente.setTimeMedicalCare(healthUnit.getShiftLast().getShiftClock());
+                    paciente.setTimeOfWaiting(healthUnit.getShiftLast().getShiftClock() - paciente.getArrival());
 
-                messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
+                    queuePatientCareHistory.enqueue(paciente);
 
-                // shift.AdvanceClock(1);
-                fila.ListWaitingQueue();
+                    medicalCare.callTheNextPatient(queuePatientCareHistory.getPatient()); // Referencia o original
+                    messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado na lista de atendimento.");
+                }
+                else
+                {
+                    fila.RegisterArrival(paciente);
+
+                    messagesSucess("Paciente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
+
+                    fila.ListWaitingQueue();
+                }
             }
             else
             {
@@ -652,7 +664,8 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
         {
             messagesErrorsWarning("O id nao pode ser maior que os Ids dos pacientes cadastrados!");
             continue;
-        }else if (option == 0)
+        }
+        else if (option == 0)
         {
             repeat = false;
         }
@@ -660,11 +673,11 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
         {
             Patient patient = fila.RegisterWithdrawal(option);
 
-            if (patient.getId()>0){
+            if (patient.getId() > 0)
+            {
                 linkedListDropOutPatient.insertLinkedListDropOutPatient(patient);
-                messagesSucess("Paciente "+patient.getName()+" esta na lista de desistente.");
+                messagesSucess("Paciente " + patient.getName() + " esta na lista de desistente.");
             }
-
         }
     }
 }

@@ -43,8 +43,9 @@ void MedicalCare::showPatientsInCare()
         return;
     }
 
-    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
-    cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
+    
+    listOfPatientsEncounters.front()->headShowPatient();
+
 
     for (Patient *patient : listOfPatientsEncounters)
     {

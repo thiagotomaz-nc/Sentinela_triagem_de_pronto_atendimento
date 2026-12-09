@@ -178,7 +178,7 @@ void Patient::showPatient()
          << this->complaint << " | " << ((getPriority() == -1) ? "SMPRDD" : showPriority())
          << " | " << this->arrival << " min. | "
          << this->timeReclassification << " min. | " << this->timeOfWaiting << "  min. | "
-         << ((this->getTimeMedicalCare() > 0) ? to_string(this->getTimeMedicalCare()) + " min." : "NA") << " | "
+         << this->getTimeMedicalCare() << " min. | "
          << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
          << getStagePatient() << endl;
     cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
@@ -186,7 +186,7 @@ void Patient::showPatient()
 
 void Patient::headShowPatient()
 {
-    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  TEMPO DE ESPERA  |  PRONTUARIO  |  ESTAGIO" << endl;
+    cout << "\n ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  TEMPO DE ESPERA  |  PRONTUARIO  |  ESTAGIO" << endl;
     cout << "-------------------------------------------------------------------------------------------------------------------------------------------------------------------" << endl;
 }
 
