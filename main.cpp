@@ -44,7 +44,7 @@ int main()
     cout
         << endl;
 
-    // criar um order, através dos produtos, podendo inclusive cadastrar novos produtos, editar, excluir (desativas), consultar
+
     do
     {
         cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << " | " << ((!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus()) ? healthUnit.getShiftLast().getShiftName() + " [ relogio: " + to_string(healthUnit.getShiftLast().getShiftClock()) + " min. ]" : "Sem plantao cadastrado") << endl;
@@ -119,7 +119,6 @@ int main()
 
                     if (prioridade > 0 && prioridade < 6)
                     {
-
                         break;
                     }
                     else
@@ -361,7 +360,6 @@ void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horario
 // =======================================================
 void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory)
 {
-    // criar um order, através dos produtos, podendo inclusive cadastrar novos produtos, editar, excluir (desativas), consultar
     bool repeat = true;
     int response = 0;
 

@@ -140,7 +140,7 @@ void PriorityQueue::ListWaitingQueue()
 
     cout << "Total de " << copyArray.size() << " paciente(s)" << endl;
 
-    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
+    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | TEMPO DE ESPERA  |  ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
     cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
 
     while (copyArray.size() > 0)
@@ -352,13 +352,13 @@ void PriorityQueue::reclassifyPriorityOfPatients(int currentClock)
                 break;
             }
 
-            if (timeLimit == 0 || currentClock - patient.getTimeReclassification() < timeLimit)
+            if (timeLimit == 0 || currentClock - patient.getTimeReclassification() < timeLimit+1)
             {
                 break;
             }
 
             patient.setPriority(nextPriority);
-            patient.setTimeReclassification(patient.getTimeReclassification() + timeLimit);
+            patient.setTimeReclassification(patient.getTimeReclassification() + timeLimit + 1);
             cout << "\n ALERTA: Paciente: "<< patient.getName()<< " seu limite de tempo de espera excedeu, sua prioridade foi atualizada para "<< patient.showPriority() << endl;
         }
 
