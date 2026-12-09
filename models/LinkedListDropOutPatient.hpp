@@ -30,6 +30,7 @@ public:
     Patient searchLinkedListDropOutPatientId(int idPatient);
     bool removeLinkedListDropOutPatient(int idPatient);
     bool isEmpty();
+    int getSize();
 
     void showLinkedListDropOutAllPatients();
 

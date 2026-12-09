@@ -3,6 +3,7 @@
 
 #include "patient.hpp"
 #include <iostream>
+#include <vector>
 
 using namespace std;
 
@@ -32,6 +33,7 @@ public:
 
     Patient getPeek();
     Patient * getPatient();
+    vector<Patient> getPatientsInCallOrder();
     void showQueuePatientCareHistory();
 
     ~QueuePatientCareHistory();

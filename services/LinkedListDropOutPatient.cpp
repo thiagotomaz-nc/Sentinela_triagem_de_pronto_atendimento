@@ -16,11 +16,32 @@ void LinkedListDropOutPatient::insertLinkedListDropOutPatient(Patient patient)
     {
         this->head = noLinkedListDropOutPatient;
     }
+    else
+    {
+        NoLinkedListDropOutPatient *current = this->head;
+        while (current->nextNoLinkedListDropOutPatient != nullptr)
+        {
+            current = current->nextNoLinkedListDropOutPatient;
+        }
+        current->nextNoLinkedListDropOutPatient = noLinkedListDropOutPatient;
+    }
 }
 
 bool LinkedListDropOutPatient::isEmpty()
 {
     return this->head == nullptr;
+}
+
+int LinkedListDropOutPatient::getSize()
+{
+    int size = 0;
+    NoLinkedListDropOutPatient *current = this->head;
+    while (current != nullptr)
+    {
+        size++;
+        current = current->nextNoLinkedListDropOutPatient;
+    }
+    return size;
 }
 
 int LinkedListDropOutPatient::searchLinkedListDropOutPatientName(string namePatient)

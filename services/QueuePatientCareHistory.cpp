@@ -22,11 +22,12 @@ void QueuePatientCareHistory::enqueue(Patient patient)
     if (isEmpty())
     {
         this->tail = this->head = newNoQueuePatientCareHistory;
-        return;
     }
-
-    this->tail->nextHistoryPatient = newNoQueuePatientCareHistory;
-    this->tail = newNoQueuePatientCareHistory;
+    else
+    {
+        this->tail->nextHistoryPatient = newNoQueuePatientCareHistory;
+        this->tail = newNoQueuePatientCareHistory;
+    }
     this->n_elements++;
 }
 
@@ -62,6 +63,20 @@ Patient QueuePatientCareHistory::getPeek()
 Patient *QueuePatientCareHistory::getPatient()
 {
     return &this->tail->patient;
+}
+
+vector<Patient> QueuePatientCareHistory::getPatientsInCallOrder()
+{
+    vector<Patient> patients;
+    NoQueuePatientCareHistory *current = this->head;
+
+    while (current != nullptr)
+    {
+        patients.push_back(current->patient);
+        current = current->nextHistoryPatient;
+    }
+
+    return patients;
 }
 
 void QueuePatientCareHistory::showQueuePatientCareHistory()

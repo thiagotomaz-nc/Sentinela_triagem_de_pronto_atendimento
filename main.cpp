@@ -7,20 +7,22 @@
 #include "models/LinkedListDropOutPatient.hpp"
 
 #include <iostream>
+#include <iomanip>
 #include <vector>
 #include "enuns/enumPriorityTimeColor.h"
 
 using namespace std;
 
 // menus
-void menuShift(EmergencyCareUnit *healthUnit);
+void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // recebe os dados necessários para gerar o relatório ao encerrar o plantão
 void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
 void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId);
 void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient);
 
 // FUNCOES
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
-void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue);
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue, int &proximoId, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // gera o relatório quando o relógio alcança o fim do plantão
+void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory);
 
 // configurações
 void deleteTerminal();
@@ -66,7 +68,7 @@ int main()
         switch (response)
         {
         case 1:
-            menuShift(&healthUnit);
+            menuShift(&healthUnit, proximoId, fila, linkedListDropOutPatient, queuePatientCareHistory); // passa os dados atuais para o relatório automático
             break;
         case 2:
         {
@@ -189,7 +191,7 @@ int main()
         {
             if (!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus())
             {
-                shiftAdvancedClock(&healthUnit, fila);
+                shiftAdvancedClock(&healthUnit, fila, proximoId, linkedListDropOutPatient, queuePatientCareHistory); // fecha automaticamente ao atingir o horário previsto
             }
             else
             {
@@ -215,7 +217,7 @@ int main()
 // =======================================================
 // MENU CADASTRAR plantões
 // =======================================================
-void menuShift(EmergencyCareUnit *healthUnit)
+void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory)
 {
     bool repeat = true;
     int option = -1;
@@ -228,9 +230,7 @@ void menuShift(EmergencyCareUnit *healthUnit)
         cout << "**********************************************************" << endl;
         cout << "1 - Iniciar Plantao Padrao (0 a 360 minutos)" << endl;
         cout << "2 - Finalizar ultimo Plantao" << endl;
-        cout << "3 - Vizualizar relatorio do plantao" << endl;
-        cout << "4 - Vizualizar relatorio parcial deste plantao" << endl;
-        cout << "5 - Voltar ao menu anterior" << endl;
+        cout << "3 - Voltar ao menu anterior" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "\nDigite a opcao desejada: ";
         cin >> option;
@@ -264,7 +264,7 @@ void menuShift(EmergencyCareUnit *healthUnit)
 
         case 2:
             deleteTerminal();
-            if (!healthUnit->isEmpty() && !healthUnit->getShiftLast().getShiftStatus())
+            if (healthUnit->isEmpty() || !healthUnit->getShiftLast().getShiftStatus()) // valida antes de acessar o último plantão
             {
                 messagesErrorsWarning("Nao ha plantao em andamento para finalizar.");
                 break;
@@ -272,14 +272,9 @@ void menuShift(EmergencyCareUnit *healthUnit)
 
             healthUnit->getShiftLast().shiftClose();
             messagesSucess("Plantao (" + healthUnit->getShiftLast().getShiftName() + ") finalizado com sucesso.");
+            showDailyReport(healthUnit, proximoId - 1, priorityQueue, dropouts, careHistory); // exibe automaticamente após o término
             break;
         case 3:
-            cout << "Ainda não implementado - pode ser implementado nas classes plantao, historico, atendimento";
-            break;
-        case 4:
-            cout << "Ainda não implementado - pode ser implementado nas classes plantao, historico, atendimento";
-            break;
-        case 5:
             deleteTerminal();
             repeat = false;
             break;
@@ -291,7 +286,7 @@ void menuShift(EmergencyCareUnit *healthUnit)
     } while (repeat);
 }
 
-void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue)
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue, int &proximoId, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory)
 {
     bool response = true;
     int option = -1;
@@ -320,6 +315,12 @@ void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQu
             priorityQueue.reclassifyPriorityOfPatients(healthUnit->getShiftLast().getShiftClock());
 
             messagesSucess("Hora atual [ " + to_string(healthUnit->getShiftLast().getShiftClock()) + " ] minutos. Adicionado ( +" + to_string(option) + " ) minutos. ");
+            if (healthUnit->getShiftLast().getShiftClock() >= healthUnit->getShiftLast().getShiftEndTime()) // término automático ao alcançar 360 minutos
+            {
+                healthUnit->getShiftLast().shiftClose();
+                messagesSucess("Plantao (" + healthUnit->getShiftLast().getShiftName() + ") finalizado ao atingir o tempo previsto.");
+                showDailyReport(healthUnit, proximoId - 1, priorityQueue, dropouts, careHistory); // exibe o relatório somente após o término
+            }
             response = false;
         }
         else if (option < 0)
@@ -388,6 +389,8 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
 
             Patient pacienteChamado = priorityQueue->consultNext();
             pacienteChamado.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
+            pacienteChamado.setTimeMedicalCare(healthUnit->getShiftLast().getShiftClock());
+            pacienteChamado.setTimeOfWaiting(healthUnit->getShiftLast().getShiftClock() - pacienteChamado.getArrival());
 
             if (priorityQueue->removePatientBegin())
             {
@@ -445,6 +448,114 @@ void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
         }
     } while (repeat);
 }
+
+void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory)
+{
+    vector<Patient> calledPatients = careHistory.getPatientsInCallOrder();
+    int totalWaitByPriority[5] = {};
+    int patientsByPriority[5] = {};
+    int outsideRecommendedTime = 0;
+    int maximumWait = -1;
+    Patient longestWaitingPatient;
+
+    for (Patient &patient : calledPatients)
+    {
+        int priorityIndex = -1;
+        switch (patient.getPriority())
+        {
+        case static_cast<int>(PriorityTimeColor::VERMELHO):
+            priorityIndex = 0;
+            break;
+        case static_cast<int>(PriorityTimeColor::LARANJA):
+            priorityIndex = 1;
+            break;
+        case static_cast<int>(PriorityTimeColor::AMARELO):
+            priorityIndex = 2;
+            break;
+        case static_cast<int>(PriorityTimeColor::VERDE):
+            priorityIndex = 3;
+            break;
+        case static_cast<int>(PriorityTimeColor::AZUL):
+            priorityIndex = 4;
+            break;
+        }
+
+        if (priorityIndex >= 0)
+        {
+            totalWaitByPriority[priorityIndex] += patient.getTimeOfWaiting();
+            patientsByPriority[priorityIndex]++;
+            if (patient.getTimeOfWaiting() > patient.getPriority())
+            {
+                outsideRecommendedTime++;
+            }
+        }
+
+        if (patient.getTimeOfWaiting() > maximumWait)
+        {
+            maximumWait = patient.getTimeOfWaiting();
+            longestWaitingPatient = patient;
+        }
+    }
+
+    cout << "\n**********************************************************" << endl;
+    cout << "RELATORIO DO DIA"; // identifica o relatório como exclusivo do plantão encerrado
+    if (!healthUnit->isEmpty())
+    {
+        cout << " | " << healthUnit->getShiftLast().getShiftDateBR()
+             << " | " << healthUnit->getShiftLast().getShiftName()
+             << " | Relogio: " << healthUnit->getShiftLast().getShiftClock() << " min.";
+    }
+    cout << "\n**********************************************************" << endl;
+    cout << "Total de pacientes registrados: " << totalRegistered << endl;
+    cout << "Pacientes atendidos/chamados: " << calledPatients.size() << endl;
+    cout << "Pacientes desistentes: " << dropouts.getSize() << endl;
+    cout << "Pacientes aguardando: " << priorityQueue.getSize() << endl;
+    cout << "\nTempo medio de espera por classe de risco (atendidos):" << endl;
+
+    const string priorityNames[5] = {"Vermelho - Emergencia", "Laranja - Muito urgente", "Amarelo - Urgente", "Verde - Pouco urgente", "Azul - Nao urgente"};
+    for (int i = 0; i < 5; i++)
+    {
+        cout << "  " << priorityNames[i] << ": ";
+        if (patientsByPriority[i] == 0)
+        {
+            cout << "sem pacientes atendidos" << endl;
+        }
+        else
+        {
+            cout << fixed << setprecision(1) << static_cast<double>(totalWaitByPriority[i]) / patientsByPriority[i] << " min." << endl;
+        }
+    }
+    cout << defaultfloat;
+
+    if (maximumWait < 0)
+    {
+        cout << "\nMaior tempo de espera registrado: sem atendimentos" << endl;
+    }
+    else
+    {
+        cout << "\nMaior tempo de espera registrado: " << maximumWait << " min. | Paciente: "
+             << longestWaitingPatient.getName() << " | ID: " << longestWaitingPatient.getId() << endl;
+    }
+    cout << "Pacientes atendidos fora do tempo maximo recomendado: " << outsideRecommendedTime << endl;
+    cout << "\nPacientes atendidos, na ordem em que foram chamados:" << endl;
+    if (calledPatients.empty())
+    {
+        cout << "  Nenhum paciente chamado." << endl;
+    }
+    else
+    {
+        cout << "  # | ID | Nome | Classe de risco | Espera ate chamada | Horario da chamada" << endl;
+        for (size_t i = 0; i < calledPatients.size(); i++)
+        {
+            Patient &patient = calledPatients[i];
+            cout << "  " << (i + 1) << " | " << patient.getId() << " | " << patient.getName()
+                 << " | " << patient.showPriority() << " | " << patient.getTimeOfWaiting()
+                 << " min. | " << patient.getTimeMedicalCare() << " min." << endl;
+        }
+    }
+    cout << "**********************************************************" << endl;
+}
+
 // =======================================================
 // MENU PATIENT
 // =======================================================
