@@ -127,8 +127,8 @@ bool PriorityQueue::removePatientBegin()
 void PriorityQueue::ListWaitingQueue()
 {
     cout << "\n****************************************************************************************************************************" << endl;
-    cout << "Pacientes na fila de prioridades" << endl;
-    cout << "\n****************************************************************************************************************************" << endl;
+    cout << "PACIENTES NA FILA DE PRIORIDADES" << endl;
+    cout << "****************************************************************************************************************************" << endl;
 
     if (isEmpty())
     {
@@ -140,8 +140,7 @@ void PriorityQueue::ListWaitingQueue()
 
     cout << "Total de " << copyArray.size() << " paciente(s)" << endl;
 
-    cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | TEMPO DE ESPERA  |  ATENDIMENTO  |  PRONTUARIO  |  ESTAGIO" << endl;
-    cout << "----------------------------------------------------------------------------------------------------------------------------" << endl;
+    copyArray[0].headShowPatient();
 
     while (copyArray.size() > 0)
     {
