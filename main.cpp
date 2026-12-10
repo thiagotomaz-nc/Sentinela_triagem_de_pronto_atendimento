@@ -17,7 +17,8 @@ using namespace std;
 void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // recebe os dados necessários para gerar o relatório ao encerrar o plantão
 void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
 void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId);
-void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient);
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<Patient> &actions);
+void undoLastWithdrawal(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<Patient> &actions);
 
 // FUNCOES
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
@@ -39,6 +40,7 @@ int main()
     MedicalCare medicalCare;
     LinkedListDropOutPatient linkedListDropOutPatient;
     QueuePatientCareHistory queuePatientCareHistory;
+    vector<Patient> actions;
     int proximoId = 1; // atualizar conforme os cadastros
 
     cout
@@ -187,10 +189,10 @@ int main()
             break;
         }
         case 6:
-            menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient);
+            menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient, actions);
             break;
         case 7:
-            cout << "Ainda nao implementando" << endl;
+            undoLastWithdrawal(fila, linkedListDropOutPatient, actions);
             break;
         case 8:
         {
@@ -640,7 +642,7 @@ void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId)
 }
 
 // paaciente registrar desistencia
-void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient)
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<Patient> &actions)
 {
     bool repeat = true;
     int option = -1;
@@ -675,11 +677,35 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
 
             if (patient.getId() > 0)
             {
+                actions.push_back(patient);
+                patient.setStagePatient(StageOfPatientCare::DESISTENCIA);
                 linkedListDropOutPatient.insertLinkedListDropOutPatient(patient);
                 messagesSucess("Paciente " + patient.getName() + " esta na lista de desistente.");
             }
         }
     }
+}
+
+void undoLastWithdrawal(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<Patient> &actions)
+{
+    if (actions.empty())
+    {
+        messagesErrorsWarning("Nao ha desistencia para desfazer.");
+        return;
+    }
+
+    Patient patient = actions.back();
+    actions.pop_back();
+    if (!dropouts.removeLinkedListDropOutPatient(patient.getId()))
+    {
+        actions.push_back(patient);
+        messagesErrorsWarning("Nao foi possivel desfazer a desistencia.");
+        return;
+    }
+
+    patient.setStagePatient(StageOfPatientCare::FILA_PRIORIDADE);
+    fila.RegisterArrival(patient);
+    messagesSucess("Desistencia do paciente " + patient.getName() + " desfeita.");
 }
 // =======================================================
 // CADASTROS PADRÕES

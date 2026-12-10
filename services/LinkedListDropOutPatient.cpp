@@ -51,12 +51,35 @@ int LinkedListDropOutPatient::searchLinkedListDropOutPatientName(string namePati
 }
 Patient LinkedListDropOutPatient::searchLinkedListDropOutPatientId(int idPatient)
 {
-    // TODO realizar a pesquisa pelo id e retornar o cliente
+    NoLinkedListDropOutPatient *current = this->head;
+    while (current != nullptr)
+    {
+        if (current->Patient.getId() == idPatient)
+        {
+            return current->Patient;
+        }
+        current = current->nextNoLinkedListDropOutPatient;
+    }
     return Patient();
 }
 bool LinkedListDropOutPatient::removeLinkedListDropOutPatient(int idPatient)
 {
-    // TODO remover pelo id e retornar verdadeiro ou falso
+    NoLinkedListDropOutPatient *previous = nullptr;
+    NoLinkedListDropOutPatient *current = this->head;
+    while (current != nullptr)
+    {
+        if (current->Patient.getId() == idPatient)
+        {
+            if (previous == nullptr)
+                this->head = current->nextNoLinkedListDropOutPatient;
+            else
+                previous->nextNoLinkedListDropOutPatient = current->nextNoLinkedListDropOutPatient;
+            delete current;
+            return true;
+        }
+        previous = current;
+        current = current->nextNoLinkedListDropOutPatient;
+    }
     return false;
 }
 
