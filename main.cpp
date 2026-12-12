@@ -5,9 +5,11 @@
 #include "models/PriorityQueue.hpp"
 #include "models/QueuePatientCareHistory.hpp"
 #include "models/LinkedListDropOutPatient.hpp"
+#include "enuns/enumTypeActions.h"
 
 #include <iostream>
 #include <iomanip>
+#include <utility>
 #include <vector>
 #include "enuns/enumPriorityTimeColor.h"
 
@@ -16,9 +18,9 @@ using namespace std;
 // menus
 void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // recebe os dados necessários para gerar o relatório ao encerrar o plantão
 void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
-void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId);
-void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<Patient> &actions);
-void undoLastWithdrawal(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<Patient> &actions);
+void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId, vector<pair<Patient, TypeActions>> &actions);
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<pair<Patient, TypeActions>> &actions);
+void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<pair<Patient, TypeActions>> &actions);
 
 // FUNCOES
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
@@ -40,7 +42,7 @@ int main()
     MedicalCare medicalCare;
     LinkedListDropOutPatient linkedListDropOutPatient;
     QueuePatientCareHistory queuePatientCareHistory;
-    vector<Patient> actions;
+    vector<pair<Patient, TypeActions>> actions;
     int proximoId = 1; // atualizar conforme os cadastros
 
     cout
@@ -152,11 +154,12 @@ int main()
                 }
                 else
                 {
-                    fila.RegisterArrival(paciente);
-
-                    messagesSucess("Paciente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
-
-                    fila.ListWaitingQueue();
+                    if (fila.RegisterArrival(paciente))
+                    {
+                        actions.push_back(make_pair(paciente, TypeActions::CHEGADA));
+                        messagesSucess("Paciente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
+                        fila.ListWaitingQueue();
+                    }
                 }
             }
             else
@@ -168,7 +171,7 @@ int main()
             break;
         }
         case 3:
-            menuPatientReclassifyPriority(fila, proximoId);
+            menuPatientReclassifyPriority(fila, proximoId, actions);
             break;
         case 4:
             fila.ListWaitingQueue();
@@ -192,7 +195,7 @@ int main()
             menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient, actions);
             break;
         case 7:
-            undoLastWithdrawal(fila, linkedListDropOutPatient, actions);
+            undoLastAction(fila, linkedListDropOutPatient, actions);
             break;
         case 8:
         {
@@ -571,7 +574,7 @@ void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, Priorit
 // =======================================================
 // MENU PATIENT
 // =======================================================
-void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId)
+void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId, vector<pair<Patient, TypeActions>> &actions)
 {
     bool repeat = true;
     int option = -1;
@@ -628,7 +631,19 @@ void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId)
                 }
                 else if (prioridade > 0 && prioridade < 6)
                 {
-                    fila.priorityUpdatePatient(option, prioridade);
+                    Patient patient = fila.findPatientById(option);
+                    if (patient.getId() < 1)
+                    {
+                        messagesErrorsWarning("Paciente nao encontrado na fila de prioridade.");
+                        repeat = false;
+                        break;
+                    }
+
+                    if (fila.priorityUpdatePatient(option, prioridade) &&
+                        patient.getPriority() != prioridade)
+                    {
+                        actions.push_back(make_pair(patient, TypeActions::RECLASSIFICACAO));
+                    }
                     repeat = false;
                     break;
                 }
@@ -642,7 +657,7 @@ void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId)
 }
 
 // paaciente registrar desistencia
-void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<Patient> &actions)
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<pair<Patient, TypeActions>> &actions)
 {
     bool repeat = true;
     int option = -1;
@@ -677,35 +692,85 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
 
             if (patient.getId() > 0)
             {
-                actions.push_back(patient);
                 patient.setStagePatient(StageOfPatientCare::DESISTENCIA);
                 linkedListDropOutPatient.insertLinkedListDropOutPatient(patient);
+                actions.push_back(make_pair(patient, TypeActions::DESISTENCIA));
                 messagesSucess("Paciente " + patient.getName() + " esta na lista de desistente.");
             }
         }
     }
 }
 
-void undoLastWithdrawal(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<Patient> &actions)
+void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<pair<Patient, TypeActions>> &actions)
 {
     if (actions.empty())
     {
-        messagesErrorsWarning("Nao ha desistencia para desfazer.");
+        messagesErrorsWarning("Nao ha acao para desfazer.");
         return;
     }
 
-    Patient patient = actions.back();
-    actions.pop_back();
-    if (!dropouts.removeLinkedListDropOutPatient(patient.getId()))
+    pair<Patient, TypeActions> action = actions.back();
+    if (action.second == TypeActions::CHEGADA)
     {
-        actions.push_back(patient);
-        messagesErrorsWarning("Nao foi possivel desfazer a desistencia.");
+        Patient patient = fila.RegisterWithdrawal(action.first.getId());
+        if (patient.getId() > 0)
+        {
+            actions.pop_back();
+            messagesSucess("Cadastro do paciente " + patient.getName() + " desfeito.");
+            return;
+        }
+        messagesErrorsWarning("Nao foi possivel desfazer o cadastro.");
         return;
     }
 
-    patient.setStagePatient(StageOfPatientCare::FILA_PRIORIDADE);
-    fila.RegisterArrival(patient);
-    messagesSucess("Desistencia do paciente " + patient.getName() + " desfeita.");
+    if (action.second == TypeActions::DESISTENCIA)
+    {
+        if (!dropouts.removeLinkedListDropOutPatient(action.first.getId()))
+        {
+            messagesErrorsWarning("Nao foi possivel desfazer a desistencia.");
+            return;
+        }
+
+        Patient patient = action.first;
+        actions.pop_back();
+        patient.setStagePatient(StageOfPatientCare::FILA_PRIORIDADE);
+        fila.RegisterArrival(patient);
+        messagesSucess("Desistencia do paciente " + patient.getName() + " desfeita.");
+        return;
+    }
+
+    int previousPriority;
+    switch (action.first.getPriority())
+    {
+    case static_cast<int>(PriorityTimeColor::VERMELHO):
+        previousPriority = 1;
+        break;
+    case static_cast<int>(PriorityTimeColor::LARANJA):
+        previousPriority = 2;
+        break;
+    case static_cast<int>(PriorityTimeColor::AMARELO):
+        previousPriority = 3;
+        break;
+    case static_cast<int>(PriorityTimeColor::VERDE):
+        previousPriority = 4;
+        break;
+    case static_cast<int>(PriorityTimeColor::AZUL):
+        previousPriority = 5;
+        break;
+    default:
+        messagesErrorsWarning("Prioridade anterior invalida.");
+        return;
+    }
+
+    if (fila.priorityUpdatePatient(action.first.getId(), previousPriority))
+    {
+        actions.pop_back();
+        messagesSucess("Prioridade do paciente " + action.first.getName() + " restaurada.");
+    }
+    else
+    {
+        messagesErrorsWarning("Nao foi possivel desfazer a reclassificacao.");
+    }
 }
 // =======================================================
 // CADASTROS PADRÕES

@@ -3,6 +3,10 @@
 // implementação da classe PriorityQueue
 PriorityQueue::PriorityQueue()
 {
+    for (int &position : this->arrayAuxPositionId)
+    {
+        position = -1;
+    }
 }
 
 // metódo chamado para inserir um paciente na fila de prioridaden pela chegada
@@ -15,6 +19,22 @@ bool PriorityQueue::RegisterArrival(Patient patient)
 
     siftUp(&this->arrayPriorityPatient, getSize() - 1);
     return true;
+}
+
+Patient PriorityQueue::findPatientById(int idClient)
+{
+    if (idClient < 1 || idClient > DEFAULT_SIZE_ARRAY_AUX)
+    {
+        return Patient();
+    }
+
+    int index = this->arrayAuxPositionId[idClient - 1];
+    if (index < 0 || index >= getSize() || this->arrayPriorityPatient[index].getId() != idClient)
+    {
+        return Patient();
+    }
+
+    return this->arrayPriorityPatient[index];
 }
 
 Patient PriorityQueue::consultNext()
@@ -36,25 +56,31 @@ bool PriorityQueue::ReclassifyPatient()
 // metodo responsavel por Registrar Desistencia, REMNOVE do HEAP, adiciona na fila de desistencia;
 Patient PriorityQueue::RegisterWithdrawal(int idClient)
 {
-    if (isEmpty())
+    if (idClient < 1 || idClient > DEFAULT_SIZE_ARRAY_AUX)
     {
         return Patient();
     }
-    int indexVetorAux = this->arrayAuxPositionId[idClient - 1];
-    Patient patient = this->arrayPriorityPatient[indexVetorAux];
-    this->arrayAuxPositionId[patient.getId() - 1] = -1; // passo o indice do paciente removido para -1;
-    cout << "Paciente removido " << patient.getName() << " - vetor auxiliar " << this->arrayAuxPositionId[patient.getId() - 1] << endl;
 
-    this->arrayPriorityPatient[indexVetorAux] = this->arrayPriorityPatient.back();
-    this->arrayAuxPositionId[this->arrayPriorityPatient[indexVetorAux].getId() - 1] = indexVetorAux; // atualizo a referencia do vetor auxiliar para corresponder ao novo indice
-
-    this->arrayPriorityPatient.pop_back();
-
-    if (indexVetorAux < getSize()){
-
-        optionSiftUpOrDown(indexVetorAux);
+    int index = this->arrayAuxPositionId[idClient - 1];
+    if (index < 0 || index >= getSize() || this->arrayPriorityPatient[index].getId() != idClient)
+    {
+        return Patient();
     }
 
+    Patient patient = this->arrayPriorityPatient[index];
+    int lastIndex = getSize() - 1;
+    if (index != lastIndex)
+    {
+        this->arrayPriorityPatient[index] = this->arrayPriorityPatient[lastIndex];
+        this->arrayAuxPositionId[this->arrayPriorityPatient[index].getId() - 1] = index;
+    }
+    this->arrayPriorityPatient.pop_back();
+    this->arrayAuxPositionId[idClient - 1] = -1;
+
+    if (index < getSize())
+    {
+        optionSiftUpOrDown(index);
+    }
 
     return patient;
 }
@@ -291,25 +317,25 @@ void PriorityQueue::siftDown(vector<Patient> *copyArray, int size, int index, bo
     }
 }
 
-void PriorityQueue::priorityUpdatePatient(int id, int newPriority)
+bool PriorityQueue::priorityUpdatePatient(int id, int newPriority)
 {
-    int idIndex = id - 1;
-
-    if (this->arrayAuxPositionId[idIndex] == -1)
+    if (id < 1 || id > DEFAULT_SIZE_ARRAY_AUX || newPriority < 1 || newPriority > 5)
     {
-        cout << "Paciente inexistente na fila de prioridade";
-        return;
-    }
-    else
-    {
-        cout << "Prioridade do Paciente com ID" + to_string(id) + " atualizada com sucesso." << endl;
+        return false;
     }
 
-    cout << "Paciente com id: " << id << " - Com o valor de " << this->arrayAuxPositionId[idIndex] << endl;
-    this->arrayPriorityPatient[this->arrayAuxPositionId[idIndex]].setPriority(newPriority);
+    int index = this->arrayAuxPositionId[id - 1];
+    if (index < 0 || index >= getSize() || this->arrayPriorityPatient[index].getId() != id)
+    {
+        return false;
+    }
+
+    this->arrayPriorityPatient[index].setPriority(newPriority);
 
     // função que escolhe qual o ordenamento deve ser feito;
-    optionSiftUpOrDown(this->arrayAuxPositionId[idIndex]);
+    optionSiftUpOrDown(index);
+    cout << "Prioridade do Paciente com ID " << id << " atualizada com sucesso." << endl;
+    return true;
 }
 
 // atualizar o tempo de espera de todos os pacientes
