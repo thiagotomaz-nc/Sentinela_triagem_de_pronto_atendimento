@@ -4,6 +4,7 @@
 #include "models/PriorityQueue.hpp"
 #include "models/QueuePatientCareHistory.hpp"
 #include "models/LinkedListDropOutPatient.hpp"
+#include "models/StackOfActions.hpp"
 #include "enuns/enumTypeActions.h"
 
 #include <iostream>
@@ -40,6 +41,7 @@ int main()
     PriorityQueue fila;
     LinkedListDropOutPatient linkedListDropOutPatient; // lista de desistentes
     QueuePatientCareHistory queuePatientCareHistory;   // fila de historico de atendimentos do cliente
+    StackOfActions stackOfActions;
     vector<pair<Patient, TypeActions>> actions;        // vector de par de valores <Pacientes, tipos de actions>;
     int proximoId = 1;                                 // atualizar conforme os cadastros
 
@@ -531,7 +533,7 @@ void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, Priorit
                  << " min. | " << patient.getTimeCare() << " min." << endl;
         }
     }
-    
+
     cout << "\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n" ;
 }
 

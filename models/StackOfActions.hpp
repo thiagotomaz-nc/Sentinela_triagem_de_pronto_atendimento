@@ -28,14 +28,11 @@ private:
 public:
     StackOfActions();
 
-    NoQueueAction undoLastAction();
-    void push(Patient patient, TypeActions action);
-    void pop();
+    void push(Patient patient, TypeActions action); // adiciona o paciente e a ação
+    NoQueueAction pop();                            // Retorno do topo o paciente e a ação;
     bool isEmpty();
-    Patient getPeek();
-    int getSize();
-    
-    void showStackOfActions();
+    NoQueueAction getPeek(); // Topo da pilha sem remover da pilha;
+    int getSize(); 
 
     ~StackOfActions();
 };
