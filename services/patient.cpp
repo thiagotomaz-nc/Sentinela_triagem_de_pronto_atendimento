@@ -14,7 +14,7 @@ Patient::Patient(int id, const string &name, int age, const string &complaint, i
     this->arrival = arrival;
     this->stagePatient = statusPatient;
     this->timeReclassification = arrival;
-    this->timeMedicalCare = 0;
+    this->timeCare = 0;
     this->timeOfWaiting = 0;
 }
 
@@ -75,13 +75,13 @@ int Patient::getTimeOfWaiting()
     return this->timeOfWaiting;
 }
 
-void Patient::setTimeMedicalCare(int newTimeMedicalCare)
+void Patient::setTimeCare(int newTimeMedicalCare)
 {
-    this->timeMedicalCare = newTimeMedicalCare;
+    this->timeCare = newTimeMedicalCare;
 }
-int Patient::getTimeMedicalCare()
+int Patient::getTimeCare()
 {
-    return this->timeMedicalCare;
+    return this->timeCare;
 }
 // retorna o valor em minutos 0 - 10 - 60 - 120 - 240
 int Patient::getPriority() const
@@ -150,7 +150,7 @@ string Patient::getStagePatient()
     case StageOfPatient::DESISTENCIA:
         return "Paciente desistente";
     case StageOfPatient::ATENDIDO:
-        return "Paciente em atendimento";
+        return "Paciente atendido";
     default:
         return "Paciente perdido";
     }
@@ -166,8 +166,8 @@ void Patient::showPatient()
     cout << this->id << " | " << this->name << " | " << this->age << " anos | "
          << this->complaint << " | " << ((getPriority() == -1) ? "SMPRDD" : showPriority())
          << " | " << this->arrival << " min. | "
-         << this->timeReclassification << " min. | " << this->timeOfWaiting << "  min. | "
-         << this->getTimeMedicalCare() << " min. | "
+         << this->timeReclassification << " min. | " << this->timeCare << "  min. | "
+         << this->timeOfWaiting << " min. | "
          << getStagePatient() << endl;
     cout << "-------------------------------------------------------------------------------------------------------------------------------------------------------------------" << endl;
 }

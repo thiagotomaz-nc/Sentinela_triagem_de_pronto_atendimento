@@ -39,5 +39,5 @@ EmergencyCareUnit::~EmergencyCareUnit()
 {
     this->listShifts.clear();
     this->nameEmergencyCareUnit = "";
-    cout << "Sistema UPA finalizado, dados removidos da memoria!\n\nAte mais!!\n[ remetente: destrutor class EmergencyCareUnit da UPA ]\n\n" << endl;
+    cout << "\nSistema UPA finalizado, dados removidos da memoria!\nAte mais!!\n[ remetente: destrutor class EmergencyCareUnit da UPA ]\n\n" << endl;
 }

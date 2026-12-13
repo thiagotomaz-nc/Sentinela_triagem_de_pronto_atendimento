@@ -28,7 +28,7 @@ private:
 public:
     QueuePatientCareHistory();
 
-    void enqueue(Patient patient);
+    void enqueue(Patient patient, Shift *shift);
     void dequeue();
     bool isEmpty();
     int getLength();
@@ -36,7 +36,8 @@ public:
     Patient getPeek();
     Patient *getPatient();
     vector<Patient> getPatientsInCallOrder(); // verificar depois o que isso faz;
-    void showQueuePatientCareHistory();
+    void showQueuePatientCareHistoryShift(string shiftName); // imprimir pacientes completo.
+    void searchPatientHistory(string namePatient); // procurar pelo nome do paciente em qualquer plantao
 
     ~QueuePatientCareHistory();
 };

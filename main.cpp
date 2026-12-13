@@ -52,17 +52,21 @@ int main()
         cout << "**********************************************************" << endl;
         cout << "1 - Plantao" << endl;
         cout << "2 - Avancar o Relogio" << endl;
-        cout << "3 - Historico de atendimentos dos pacientes do plantao" << "\n\n";
-        cout << "4 - Cadastrar Paciente " << endl;
-        cout << "5 - Atualizar prioridade do Paciente" << "\n\n";
-        cout << "6 - Chamar o proximo [Atendimento]" << endl;
-        cout << "7 - Fila de Espera" << endl;
-        cout << "8 - Proximo da fila" << "\n\n";
-        cout << "9 - Registrar desistencia" << endl;
-        cout << "10 - Desfazer ultima acao\n"
-             << endl;
-        cout << "11 - Limpar terminal" << endl;
-        cout << "12 - Sair do sistema" << endl;
+        cout << "3 - Historico de atendimentos dos pacientes do plantao" << "\n";
+        cout << "4 - Historico do paciente [nome]" << "\n\n";
+
+        cout << "5 - Cadastrar Paciente " << endl;
+        cout << "6 - Atualizar prioridade do Paciente" << "\n\n";
+
+        cout << "7 - Chamar o proximo [Atendimento]" << endl;
+        cout << "8 - Fila de Espera" << endl;
+        cout << "9 - Proximo da fila" << "\n\n";
+
+        cout << "10 - Registrar desistencia" << endl;
+        cout << "11 - Desfazer ultima acao\n\n";
+
+        cout << "12 - Limpar terminal" << endl;
+        cout << "13 - Sair do sistema" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "Digite a opcao desejada: ";
         cin >> response;
@@ -86,9 +90,21 @@ int main()
             break;
         }
         case 3:
-            // Historico de atendimentos dos pacientes do plantao
+            queuePatientCareHistory.showQueuePatientCareHistoryShift(healthUnit.getShiftLast().getShiftName());
             break;
         case 4:
+        {
+            cin.ignore();
+            string namePatient;
+
+            menuDividers();
+            cout << "Informe o nome do paciente: ";
+            getline(cin, namePatient);
+
+            queuePatientCareHistory.searchPatientHistory(namePatient);
+            break;
+        }
+        case 5:
         {
             if (healthUnit.isEmpty()) // obrigatorio cadastrar um plantao para cadastrar paciente
             {
@@ -159,12 +175,12 @@ int main()
                 if (paciente.getPriority() == 0)
                 {
                     paciente.setStagePatient(StageOfPatient::ATENDIDO);
-                    paciente.setTimeMedicalCare(healthUnit.getShiftLast().getShiftClock());
+                    paciente.setTimeCare(healthUnit.getShiftLast().getShiftClock());
                     paciente.setTimeOfWaiting(healthUnit.getShiftLast().getShiftClock() - paciente.getArrival());
 
-                    queuePatientCareHistory.enqueue(paciente);
+                    queuePatientCareHistory.enqueue(paciente, &healthUnit.getShiftLast());
 
-                    messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado na lista de atendimento.");
+                    messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado para ser atendido.");
                 }
                 else
                 {
@@ -184,18 +200,18 @@ int main()
 
             break;
         }
-        case 5:
+        case 6:
             menuPatientReclassifyPriority(fila, proximoId, actions);
             break;
-        case 6:
+        case 7:
         {
             CallNextPatient(&healthUnit, &fila, &queuePatientCareHistory);
             break;
         }
-        case 7:
+        case 8:
             fila.ListWaitingQueue();
             break;
-        case 8:
+        case 9:
         {
             Patient patient = fila.consultNext();
             if (patient.getId() > -1)
@@ -210,16 +226,16 @@ int main()
             }
             break;
         }
-        case 9:
+        case 10:
             menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient, actions);
             break;
-        case 10:
+        case 11:
             undoLastAction(fila, linkedListDropOutPatient, actions);
             break;
-        case 11:
+        case 12:
             deleteTerminal();
             break;
-        case 12:
+        case 13:
             repeat = false;
             cout << "\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx . Saindo do sistema . xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n"
                  << endl;
@@ -387,21 +403,21 @@ void CallNextPatient(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue
 
     Patient pacienteChamado = priorityQueue->consultNext();
     pacienteChamado.setStagePatient(StageOfPatient::ATENDIDO);
-    pacienteChamado.setTimeMedicalCare(healthUnit->getShiftLast().getShiftClock());
-    pacienteChamado.setTimeOfWaiting(healthUnit->getShiftLast().getShiftClock() - pacienteChamado.getArrival());
+    pacienteChamado.setTimeCare(healthUnit->getShiftLast().getShiftClock());
+    pacienteChamado.setTimeOfWaiting(healthUnit->getShiftLast().getShiftClock() - pacienteChamado.getTimeReclassification());
 
     if (priorityQueue->removePatientBegin())
     {
-        queuePatientCareHistory->enqueue(pacienteChamado);
 
-        cout
-            << "\n---------------------------------------------------------\n";
-        cout << "Paciente chamado: " << pacienteChamado.getName()
-             << " | ID: " << pacienteChamado.getId()
-             << " | Prioridade: " << pacienteChamado.showPriority()
-             << " | Tempo de espera: " << pacienteChamado.getTimeOfWaiting() << " min. \n";
-        cout << "Status: " << pacienteChamado.getStagePatient() << "\n";
-        cout << "---------------------------------------------------------\n\n";
+        queuePatientCareHistory->enqueue(pacienteChamado, &healthUnit->getShiftLast());
+
+        cout << "\n\n**************************************************************************************************************************\n";
+        cout<< "DADOS DO PACIENTE ATENDIDO"<< endl;
+        cout << "**************************************************************************************************************************\n";
+        cout << "ID  |  Paciente chamado  |  Prioridade  |  Atendimento  |  Tempo de espera  |  Estagio" << endl;
+        cout << "--------------------------------------------------------------------------------------------------------------\n";
+        cout << pacienteChamado.getId() << "  |  " << pacienteChamado.getName() << "  |  " << pacienteChamado.showPriority() << "  |  " << pacienteChamado.getTimeCare() << " min.  |  " << pacienteChamado.getTimeOfWaiting() << " min.  |  " << pacienteChamado.getStagePatient() << "\n";
+        cout << "--------------------------------------------------------------------------------------------------------------\n\n";
     }
     else
     {
@@ -457,25 +473,26 @@ void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, Priorit
         }
     }
 
-    cout << "\n**********************************************************" << endl;
+    cout << "\n*************************************************************************************************************" << endl;
     cout << "RELATORIO DO DIA"; // identifica o relatório como exclusivo do plantão encerrado
     if (!healthUnit->isEmpty())
     {
         cout << " | " << healthUnit->getShiftLast().getShiftDateBR()
-             << " | " << healthUnit->getShiftLast().getShiftName()
+             << " | Nome: " << healthUnit->getShiftLast().getShiftName()
              << " | Relogio: " << healthUnit->getShiftLast().getShiftClock() << " min.";
     }
-    cout << "\n**********************************************************" << endl;
+    cout << "\n*************************************************************************************************************" << endl;
     cout << "Total de pacientes registrados: " << totalRegistered << endl;
     cout << "Pacientes atendidos/chamados: " << calledPatients.size() << endl;
     cout << "Pacientes desistentes: " << dropouts.getSize() << endl;
     cout << "Pacientes aguardando: " << priorityQueue.getSize() << endl;
-    cout << "\nTempo medio de espera por classe de risco (atendidos):" << endl;
+
+    messagesSucess("\nTempo medio de espera por classe de risco (atendidos):\n");
 
     const string priorityNames[5] = {"Vermelho - Emergencia", "Laranja - Muito urgente", "Amarelo - Urgente", "Verde - Pouco urgente", "Azul - Nao urgente"};
     for (int i = 0; i < 5; i++)
     {
-        cout << "  " << priorityNames[i] << ": ";
+        cout << i+1 << ". " << priorityNames[i] << ": ";
         if (patientsByPriority[i] == 0)
         {
             cout << "sem pacientes atendidos" << endl;
@@ -489,7 +506,7 @@ void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, Priorit
 
     if (maximumWait < 0)
     {
-        cout << "\nMaior tempo de espera registrado: sem atendimentos" << endl;
+        messagesSucess("\nMaior tempo de espera registrado: sem atendimentos\n");
     }
     else
     {
@@ -498,6 +515,7 @@ void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, Priorit
     }
     cout << "Pacientes atendidos fora do tempo maximo recomendado: " << outsideRecommendedTime << endl;
     cout << "\nPacientes atendidos, na ordem em que foram chamados:" << endl;
+    cout<<"----------------------------------------------------------------------------------------------------------"<<endl;
     if (calledPatients.empty())
     {
         cout << "  Nenhum paciente chamado." << endl;
@@ -510,10 +528,11 @@ void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, Priorit
             Patient &patient = calledPatients[i];
             cout << "  " << (i + 1) << " | " << patient.getId() << " | " << patient.getName()
                  << " | " << patient.showPriority() << " | " << patient.getTimeOfWaiting()
-                 << " min. | " << patient.getTimeMedicalCare() << " min." << endl;
+                 << " min. | " << patient.getTimeCare() << " min." << endl;
         }
     }
-    cout << "**********************************************************" << endl;
+    
+    cout << "\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n" ;
 }
 
 // =======================================================

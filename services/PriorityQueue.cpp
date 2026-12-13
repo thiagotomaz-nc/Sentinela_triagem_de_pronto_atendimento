@@ -158,7 +158,8 @@ void PriorityQueue::ListWaitingQueue()
 
     if (isEmpty())
     {
-        cout << "Nenhum Paciente na fila de prioridade" << getSize() << endl;
+        cout << "Nenhum Paciente na fila de prioridade"  << endl;
+        cout << "\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"<< endl;
         return;
     }
 
@@ -400,5 +401,5 @@ void PriorityQueue::reclassifyPriorityOfPatients(int currentClock)
 
 PriorityQueue::~PriorityQueue()
 {
-    cout << "Fila de prioridade destruida com sucesso. Remetente: [ class PriorityQueue ]";
+    cout << "Fila de prioridade destruida com sucesso. Remetente: [ class PriorityQueue ]\n";
 }

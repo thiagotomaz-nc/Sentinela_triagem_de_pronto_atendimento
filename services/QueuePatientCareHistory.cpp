@@ -12,11 +12,12 @@ int QueuePatientCareHistory::getLength()
 {
     return this->n_elements;
 }
-void QueuePatientCareHistory::enqueue(Patient patient)
+void QueuePatientCareHistory::enqueue(Patient patient, Shift *shift)
 {
 
     NoQueuePatientCareHistory *newNoQueuePatientCareHistory = new NoQueuePatientCareHistory();
     newNoQueuePatientCareHistory->patient = patient;
+    newNoQueuePatientCareHistory->shift = shift;
     newNoQueuePatientCareHistory->nextHistoryPatient = nullptr; // inserção no final, o próximo sempre vai ser nulo
 
     if (isEmpty())
@@ -79,24 +80,67 @@ vector<Patient> QueuePatientCareHistory::getPatientsInCallOrder()
     return patients;
 }
 
-void QueuePatientCareHistory::showQueuePatientCareHistory()
+void QueuePatientCareHistory::showQueuePatientCareHistoryShift(string shiftName)
 {
-    cout << "HISTORICO DOS PACIANTES" << endl;
+    cout << "\n\n****************************************************************************************************************************" << endl;
+    cout << "HISTORICO DOS PACIENTES POR PLANTAO" << endl;
+    cout << "****************************************************************************************************************************" << endl;
     NoQueuePatientCareHistory *aux = this->head;
 
     if (!isEmpty())
     {
+        aux->patient.headShowPatient();
+
         do
         {
-            cout << aux->patient.getName() << endl;
+            // o compare retorna 0 se ambas as strings forem iguais;
+            if (aux->shift->getShiftName().compare(shiftName) == 0)
+            {
+                aux->patient.showPatient();
+            }
             aux = aux->nextHistoryPatient;
 
         } while (aux != nullptr);
 
+        cout << "\n\n";
+
         return;
     }
 
-    cout << "Histórico vazio!";
+    cout << "-----------------------------------------------------" << endl;
+    cout << "xXx - Historico de paciente vazio - xXx \n\n";
+}
+
+void QueuePatientCareHistory::searchPatientHistory(string namePatient)
+{
+    cout << "\n\n****************************************************************************************************************************" << endl;
+    cout << "HISTORICO DO PACIENTE " << namePatient << endl;
+    cout << "*****************************************************************************************************************************" << endl;
+    NoQueuePatientCareHistory *aux = this->head;
+
+    if (!isEmpty())
+    {
+        aux->patient.headShowPatient();
+
+        do
+        {
+            // O compare retorna 0 se ambas as strings forem iguais;
+            if (aux->patient.getName().compare(namePatient) == 0)
+            {
+                cout << "Plantao: " << aux->shift->getShiftName() << endl;
+                aux->patient.showPatient();
+            }
+            aux = aux->nextHistoryPatient;
+
+        } while (aux != nullptr);
+
+        cout << "\n\n";
+
+        return;
+    }
+
+    cout << "-----------------------------------------------------" << endl;
+    cout << "*** - Paciente [ " << namePatient << " ] nao possui nenhuma consulta - ***  \n\n";
 }
 
 QueuePatientCareHistory::~QueuePatientCareHistory()

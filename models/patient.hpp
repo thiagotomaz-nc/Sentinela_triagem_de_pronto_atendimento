@@ -22,7 +22,7 @@ private:
     int arrival;                 // chegda
     int timeReclassification;    // tempo de reclassificação
     int timeOfWaiting;           // tempo de espera
-    int timeMedicalCare;         // hora de chamada para o atendimento
+    int timeCare;                // hora de chamada para o atendimento
     StageOfPatient stagePatient; // estagio do paciente
 
 public:
@@ -47,8 +47,8 @@ public:
     void setTimeOfWaiting(int newTimeOfWaiting);
     int getTimeOfWaiting();
 
-    void setTimeMedicalCare(int newTimeMedicalCare);
-    int getTimeMedicalCare();
+    void setTimeCare(int newTimeMedicalCare);
+    int getTimeCare();
 
     int getPriority() const; // retorna o tempo maximo de espera de cada prioridade
     string showPriority();
