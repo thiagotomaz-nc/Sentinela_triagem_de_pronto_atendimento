@@ -638,7 +638,7 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
         cout << "\n******************************************************************************************************" << endl;
         cout << "SUBMENU REGISTRAR DESISTENCIA DO PACIENTE " << endl;
         cout << "******************************************************************************************************" << endl;
-        cout << "Informe o ID do cliente desistente ou digite 0 para voltar ao menu anterior >>> " << endl;
+        cout << "Informe o ID do cliente desistente ou digite [ 0 ] para voltar ao menu anterior >>> ";
 
         cin >> option;
 
@@ -661,6 +661,7 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
                 linkedListDropOutPatient.insertLinkedListDropOutPatient(patient);
                 actions.push(patient, TypeActions::DESISTENCIA);
                 messagesSucess("Paciente " + patient.getName() + " esta na lista de desistente.");
+                repeat = false;
             }
         }
     }
@@ -679,6 +680,7 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, Sta
     if (action.action == TypeActions::CHEGADA)
     {
         Patient patient = fila.RegisterWithdrawal(action.Patient.getId());
+
         if (patient.getId() > 0)
         {
             actions.pop();

@@ -8,7 +8,7 @@ projeto academico: lista de prioridades implementada com Heap (array)
 # como utilizar o sistema
 
 ## comando para executar tudo
-- g++ main.cpp .\services\EmergencyCareUnit.cpp .\services\Shifts.cpp .\services\MedicalCare.cpp .\services\Patient.cpp  .\services\PriorityQueue.cpp .\services\QueuePatientCareHistory.cpp .\services\LinkedListDropOutPatient.cpp  -o .\output\main.exe
+- g++ main.cpp .\services\EmergencyCareUnit.cpp .\services\Shifts.cpp .\services\Patient.cpp  .\services\PriorityQueue.cpp .\services\QueuePatientCareHistory.cpp .\services\LinkedListDropOutPatient.cpp .\services\StackOfActions.cpp  -o .\output\main.exe
 
 ## comando para executar tudo - resumido
 - g++ *.cpp .\services\ *.cpp -o teste
