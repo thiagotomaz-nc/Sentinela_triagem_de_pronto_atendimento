@@ -39,10 +39,10 @@ int main()
     int response = 0;
     EmergencyCareUnit healthUnit; // todos os plantões estão concentrados nessa classe;
     PriorityQueue fila;
-    MedicalCare medicalCare;
-    LinkedListDropOutPatient linkedListDropOutPatient;
-    QueuePatientCareHistory queuePatientCareHistory;
-    vector<pair<Patient, TypeActions>> actions;
+    MedicalCare medicalCare; // classe de atendimento
+    LinkedListDropOutPatient linkedListDropOutPatient; // lista de desistentes
+    QueuePatientCareHistory queuePatientCareHistory; // fila de historico de atendimentos do cliente
+    vector<pair<Patient, TypeActions>> actions; // vector de par de valores <Pacientes, tipos de actions>;
     int proximoId = 1; // atualizar conforme os cadastros
 
     cout
