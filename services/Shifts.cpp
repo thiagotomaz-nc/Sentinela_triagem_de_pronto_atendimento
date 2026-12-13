@@ -49,9 +49,9 @@ string Shift::getShiftName()
     return this->shiftName;
 }
 
-void Shift::setShiftName(string novoNome)
+void Shift::setShiftName(string nameShift)
 {
-    this->shiftName = novoNome;
+    this->shiftName = nameShift;
 }
 
 int Shift::getShiftStartTime()
@@ -96,3 +96,5 @@ bool Shift::getShiftStatus() {
 }
 
 void Shift::shiftShowResume() {}
+
+Shift::~Shift() {}

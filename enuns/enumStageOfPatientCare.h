@@ -1,8 +1,10 @@
 #pragma once
+
 // 1 - NA FILA, 2 - DESISTENCIA, 3 - EM ATENDIMENTO
-enum class StageOfPatientCare
+
+enum class StageOfPatient
 {
     FILA_PRIORIDADE = 1,
     DESISTENCIA = 2,
-    EM_ATENDIMENTO = 3
+    ATENDIDO = 3
 };

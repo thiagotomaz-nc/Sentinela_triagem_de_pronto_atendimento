@@ -5,7 +5,7 @@
 Patient::Patient() { this->id = -1; }
 
 // Patient(const string &name, int age, const string &complaint, int priority, int arrival, StageOfPatientCare statusPatient){} // construtor parametrizado
-Patient::Patient(int id, const string &name, int age, const string &complaint, int arrival, StageOfPatientCare statusPatient)
+Patient::Patient(int id, const string &name, int age, const string &complaint, int arrival, StageOfPatient statusPatient)
 {
     this->id = id;
     this->name = name;
@@ -14,9 +14,8 @@ Patient::Patient(int id, const string &name, int age, const string &complaint, i
     this->arrival = arrival;
     this->stagePatient = statusPatient;
     this->timeReclassification = arrival;
-    this->medicalRecord = "";
     this->timeMedicalCare = 0;
-    this->timeOfWaiting=0;
+    this->timeOfWaiting = 0;
 }
 
 int Patient::getId() const
@@ -54,16 +53,6 @@ string Patient::getComplaint() const
 void Patient::setComplaint(string newComplaint)
 {
     this->complaint = newComplaint;
-}
-
-string Patient::getMedicalRecord() const
-{
-    return this->medicalRecord;
-}
-
-void Patient::setMedicalRecord(string newMedicalRecord) // string tambem, eu acho
-{
-    this->medicalRecord = newMedicalRecord;
 }
 
 void Patient::setTimeReclassification(int newTimeReclassification)
@@ -156,18 +145,18 @@ string Patient::getStagePatient()
 {
     switch (this->stagePatient)
     {
-    case StageOfPatientCare::FILA_PRIORIDADE:
+    case StageOfPatient::FILA_PRIORIDADE:
         return "Paciente em Fila de Prioridade";
-    case StageOfPatientCare::DESISTENCIA:
+    case StageOfPatient::DESISTENCIA:
         return "Paciente desistente";
-    case StageOfPatientCare::EM_ATENDIMENTO:
+    case StageOfPatient::ATENDIDO:
         return "Paciente em atendimento";
     default:
         return "Paciente perdido";
     }
 }
 
-void Patient::setStagePatient(StageOfPatientCare newStagePatient)
+void Patient::setStagePatient(StageOfPatient newStagePatient)
 {
     this->stagePatient = newStagePatient;
 }
@@ -179,14 +168,13 @@ void Patient::showPatient()
          << " | " << this->arrival << " min. | "
          << this->timeReclassification << " min. | " << this->timeOfWaiting << "  min. | "
          << this->getTimeMedicalCare() << " min. | "
-         << ((this->medicalRecord.empty()) ? "SMPTR" : this->medicalRecord) << " | "
          << getStagePatient() << endl;
     cout << "-------------------------------------------------------------------------------------------------------------------------------------------------------------------" << endl;
 }
 
 void Patient::headShowPatient()
 {
-    cout << "\n ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  TEMPO DE ESPERA  |  PRONTUARIO  |  ESTAGIO" << endl;
+    cout << "\n ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  RECLASSIFICACAO  | ATENDIMENTO  |  TEMPO DE ESPERA  |  ESTAGIO" << endl;
     cout << "-------------------------------------------------------------------------------------------------------------------------------------------------------------------" << endl;
 }
 

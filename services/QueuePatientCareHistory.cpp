@@ -8,7 +8,7 @@ QueuePatientCareHistory::QueuePatientCareHistory()
     this->noQueuePatientCareHistory = nullptr;
     this->n_elements = 0;
 }
-int QueuePatientCareHistory::getN_elements()
+int QueuePatientCareHistory::getLength()
 {
     return this->n_elements;
 }

@@ -6,7 +6,6 @@ using namespace std;
 #include <iostream>
 #include <ctime>
 
-#include "MedicalCare.hpp"
 
 class Shift
 {
@@ -18,7 +17,6 @@ private:
     int shiftEndTime;
     bool shiftStatus;
     int shiftReport;
-    MedicalCare HospitalCare;
 public:
     Shift();
     Shift(int shiftStartTime, int shiftEndTime);
@@ -29,7 +27,7 @@ public:
     string getShiftDateBR();
 
     string getShiftName();
-    void setShiftName(string novoNome); //faltaram
+    void setShiftName(string nameShift);
 
     int getShiftStartTime();
     void setShiftStartTime(int novaHoraInicio);
@@ -43,6 +41,8 @@ public:
 
     bool getShiftStatus();
     void shiftShowResume();
+
+    ~Shift();
 };
 
 #endif

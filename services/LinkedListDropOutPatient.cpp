@@ -88,14 +88,15 @@ void LinkedListDropOutPatient::showLinkedListDropOutAllPatients()
     cout << "\n-------------------------------------------------------------" << endl;
     cout << "Lista de Pacientes Desistentes" << endl;
     cout << "-------------------------------------------------------------" << endl;
-    if (isEmpty()){
-        cout << "Nenhum paciente na lista de desistente..."<< endl;
+    if (isEmpty())
+    {
+        cout << "Nenhum paciente na lista de desistente..." << endl;
         return;
     }
     cout << " ID  |  NOME  |  IDADE  |  QUEIXA  |  PRIORIDADE  |  CHEGADA  |  PRONTUARIO  |  ESTAGIO" << endl;
-    NoLinkedListDropOutPatient * aux = this->head;
+    NoLinkedListDropOutPatient *aux = this->head;
 
-    while (aux!=nullptr)
+    while (aux != nullptr)
     {
         aux->Patient.showPatient();
         aux = aux->nextNoLinkedListDropOutPatient;

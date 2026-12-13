@@ -1,8 +1,7 @@
 #ifndef _DROP_OUT_PATIENT_LIST_HPP_
 #define _DROP_OUT_PATIENT_LIST_HPP_
 
-#include "Shifts.hpp"
-#include <list>
+#include "patient.hpp"
 #include <string>
 #include <iostream>
 
@@ -14,7 +13,7 @@ typedef struct NoLinkedListDropOutPatient
     NoLinkedListDropOutPatient *nextNoLinkedListDropOutPatient;
 } NoLinkedListDropOutPatient;
 
-// lista Encadeada Cadastro Desistentes
+// lista Encadeada pacientes Desistentes
 class LinkedListDropOutPatient
 {
 

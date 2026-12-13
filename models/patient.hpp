@@ -19,16 +19,15 @@ private:
     int age;
     string complaint; // queixa
     PriorityTimeColor priority;
-    int arrival; // chegda
-    int timeReclassification; // tempo de reclassificação
-    int timeOfWaiting;         // tempo de espera
-    int timeMedicalCare;      // hora de chamada para o atendimento
-    string medicalRecord; // prontuario
-    StageOfPatientCare stagePatient; // estagio do paciente
+    int arrival;                 // chegda
+    int timeReclassification;    // tempo de reclassificação
+    int timeOfWaiting;           // tempo de espera
+    int timeMedicalCare;         // hora de chamada para o atendimento
+    StageOfPatient stagePatient; // estagio do paciente
 
 public:
-    Patient(); // construtor vazio;
-    Patient(int id, const string &name, int age, const string &complaint, int arrival, StageOfPatientCare statusPatient); // Item(const Item& copyItem); // construtor parametrizado
+    Patient();                                                                                                        // construtor vazio;
+    Patient(int id, const string &name, int age, const string &complaint, int arrival, StageOfPatient statusPatient); // Item(const Item& copyItem); // construtor parametrizado
 
     int getId() const;
     void setId(int newId);
@@ -41,9 +40,6 @@ public:
 
     string getComplaint() const;
     void setComplaint(string newComplaint);
-
-    string getMedicalRecord() const;
-    void setMedicalRecord(string newMedicalRecord);
 
     void setTimeReclassification(int newTimeReclassification);
     int getTimeReclassification();
@@ -62,7 +58,7 @@ public:
     void setArrival(int newArrival);
 
     string getStagePatient();
-    void setStagePatient(StageOfPatientCare newStagePatient);
+    void setStagePatient(StageOfPatient newStagePatient);
 
     void showPatient();
     void headShowPatient();

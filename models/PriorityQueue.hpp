@@ -7,7 +7,7 @@
 
 using namespace std;
 
-#define DEFAULT_SIZE_ARRAY_AUX 100
+#define DEFAULT_SIZE_ARRAY_AUX 120
 #define DEFAULT_SIZE_INCREASE 5
 
 // fila de prioridade (heap de pacientes)
@@ -40,7 +40,8 @@ public:
     void priorityUpdatePatientTimeOfWainting(int newClock);         // Atualizar o tempo de espera de todos pacientes
     void reclassifyPriorityOfPatients(int currentClock);
 
-    void optionSiftUpOrDown(int indexArrayPriority);
+    void optionSiftUpOrDown(int indexArrayPriority); // escolher se vai ser utilizado o siftUp ou siftDown
+    
 
 
     ~PriorityQueue();

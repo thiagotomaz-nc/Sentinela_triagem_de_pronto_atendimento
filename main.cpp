@@ -1,6 +1,5 @@
 #include "models/EmergencyCareUnit.hpp"
 #include "models/Shifts.hpp"
-#include "models/MedicalCare.hpp"
 #include "models/patient.hpp"
 #include "models/PriorityQueue.hpp"
 #include "models/QueuePatientCareHistory.hpp"
@@ -17,7 +16,7 @@ using namespace std;
 
 // menus
 void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // recebe os dados necessários para gerar o relatório ao encerrar o plantão
-void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory);
+void CallNextPatient(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, QueuePatientCareHistory *queuePatientCareHistory);
 void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId, vector<pair<Patient, TypeActions>> &actions);
 void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<pair<Patient, TypeActions>> &actions);
 void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<pair<Patient, TypeActions>> &actions);
@@ -39,11 +38,10 @@ int main()
     int response = 0;
     EmergencyCareUnit healthUnit; // todos os plantões estão concentrados nessa classe;
     PriorityQueue fila;
-    MedicalCare medicalCare; // classe de atendimento
     LinkedListDropOutPatient linkedListDropOutPatient; // lista de desistentes
-    QueuePatientCareHistory queuePatientCareHistory; // fila de historico de atendimentos do cliente
-    vector<pair<Patient, TypeActions>> actions; // vector de par de valores <Pacientes, tipos de actions>;
-    int proximoId = 1; // atualizar conforme os cadastros
+    QueuePatientCareHistory queuePatientCareHistory;   // fila de historico de atendimentos do cliente
+    vector<pair<Patient, TypeActions>> actions;        // vector de par de valores <Pacientes, tipos de actions>;
+    int proximoId = 1;                                 // atualizar conforme os cadastros
 
     cout
         << endl;
@@ -53,17 +51,18 @@ int main()
         cout << "\n MENU DE TRIAGEM " << healthUnit.getNameEmergencyCareUnit() << " | " << ((!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus()) ? healthUnit.getShiftLast().getShiftName() + " [ relogio: " + to_string(healthUnit.getShiftLast().getShiftClock()) + " min. ]" : "Sem plantao cadastrado") << endl;
         cout << "**********************************************************" << endl;
         cout << "1 - Plantao" << endl;
-        cout << "2 - Cadastrar Paciente" << endl;
-        cout << "3 - Atualizar prioridade do Paciente" << endl;
-        cout << "\n4 - Fila de Espera" << endl;
-        cout << "5 - Proximo da fila" << endl;
-        cout << "6 - Registrar desistencia" << endl;
-        cout << "7 - Desfazer ultima acao\n"
+        cout << "2 - Avancar o Relogio" << endl;
+        cout << "3 - Historico de atendimentos dos pacientes do plantao" << "\n\n";
+        cout << "4 - Cadastrar Paciente " << endl;
+        cout << "5 - Atualizar prioridade do Paciente" << "\n\n";
+        cout << "6 - Chamar o proximo [Atendimento]" << endl;
+        cout << "7 - Fila de Espera" << endl;
+        cout << "8 - Proximo da fila" << "\n\n";
+        cout << "9 - Registrar desistencia" << endl;
+        cout << "10 - Desfazer ultima acao\n"
              << endl;
-        cout << "8 - Atendimento" << endl;
-        cout << "9 - Avancar o Relogio" << endl;
-        cout << "10 - Limpar terminal" << endl;
-        cout << "11 - Sair do sistema" << endl;
+        cout << "11 - Limpar terminal" << endl;
+        cout << "12 - Sair do sistema" << endl;
         cout << "----------------------------------------------" << endl;
         cout << "Digite a opcao desejada: ";
         cin >> response;
@@ -74,6 +73,22 @@ int main()
             menuShift(&healthUnit, proximoId, fila, linkedListDropOutPatient, queuePatientCareHistory); // passa os dados atuais para o relatório automático
             break;
         case 2:
+        {
+            if (!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus())
+            {
+                shiftAdvancedClock(&healthUnit, fila, proximoId, linkedListDropOutPatient, queuePatientCareHistory); // fecha automaticamente ao atingir o horário previsto
+            }
+            else
+            {
+                messagesErrorsWarning("Nenhum plantao iniciado, por favor inicie um plantao, opcao 1.");
+            }
+
+            break;
+        }
+        case 3:
+            // Historico de atendimentos dos pacientes do plantao
+            break;
+        case 4:
         {
             if (healthUnit.isEmpty()) // obrigatorio cadastrar um plantao para cadastrar paciente
             {
@@ -137,19 +152,18 @@ int main()
                     idade,
                     queixa,
                     healthUnit.getShiftLast().getShiftClock(), // para a chegada, no momento (implementar depois)
-                    StageOfPatientCare::FILA_PRIORIDADE);
+                    StageOfPatient::FILA_PRIORIDADE);
 
                 paciente.setPriority(prioridade);
 
                 if (paciente.getPriority() == 0)
                 {
-                    paciente.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
+                    paciente.setStagePatient(StageOfPatient::ATENDIDO);
                     paciente.setTimeMedicalCare(healthUnit.getShiftLast().getShiftClock());
                     paciente.setTimeOfWaiting(healthUnit.getShiftLast().getShiftClock() - paciente.getArrival());
 
                     queuePatientCareHistory.enqueue(paciente);
 
-                    medicalCare.callTheNextPatient(queuePatientCareHistory.getPatient()); // Referencia o original
                     messagesSucess("Pacinente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado na lista de atendimento.");
                 }
                 else
@@ -170,13 +184,18 @@ int main()
 
             break;
         }
-        case 3:
+        case 5:
             menuPatientReclassifyPriority(fila, proximoId, actions);
             break;
-        case 4:
+        case 6:
+        {
+            CallNextPatient(&healthUnit, &fila, &queuePatientCareHistory);
+            break;
+        }
+        case 7:
             fila.ListWaitingQueue();
             break;
-        case 5:
+        case 8:
         {
             Patient patient = fila.consultNext();
             if (patient.getId() > -1)
@@ -191,40 +210,22 @@ int main()
             }
             break;
         }
-        case 6:
+        case 9:
             menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient, actions);
             break;
-        case 7:
+        case 10:
             undoLastAction(fila, linkedListDropOutPatient, actions);
             break;
-        case 8:
-        {
-            menuMedicalCare(&healthUnit, &fila, &medicalCare, &queuePatientCareHistory);
-            break;
-        }
-
-        case 9:
-        {
-            if (!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus())
-            {
-                shiftAdvancedClock(&healthUnit, fila, proximoId, linkedListDropOutPatient, queuePatientCareHistory); // fecha automaticamente ao atingir o horário previsto
-            }
-            else
-            {
-                messagesErrorsWarning("Nenhum plantao iniciado, por favor inicie um plantao, opcao 1.");
-            }
-
-            break;
-        }
-        case 10:
+        case 11:
             deleteTerminal();
             break;
-        case 11:
+        case 12:
             repeat = false;
+            cout << "\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx . Saindo do sistema . xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n\n"
+                 << endl;
             break;
         default:
             messagesErrorsWarning("Opcao invalida! Tente novamente.");
-            continue;
         }
     } while (repeat);
 
@@ -375,93 +376,37 @@ void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horario
 // =======================================================
 // MENU ATENDIMENTOS
 // =======================================================
-void menuMedicalCare(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, MedicalCare *medicalCare, QueuePatientCareHistory *queuePatientCareHistory)
+void CallNextPatient(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, QueuePatientCareHistory *queuePatientCareHistory)
 {
-    bool repeat = true;
-    int response = 0;
 
-    do
+    if (priorityQueue->isEmpty())
     {
-        cout << "\n MSubMenu Atendimento " << endl;
-        cout << "**********************************************************" << endl;
-        cout << "1 - Chamar o proximo" << endl;
-        cout << "2 - Finalizar atendimento" << endl;
-        cout << "3 - Exibir pacientes em atendimento" << endl;
-        cout << "4 - Voltar ao menu anterior" << endl;
-        cout << "----------------------------------------------" << endl;
-        cout << "\nDigite a opcao desejada: ";
-        cin >> response;
+        messagesErrorsWarning("Nao ha pacientes aguardando atendimento.");
+        return;
+    }
 
-        switch (response)
-        {
-        case 1:
-        {
-            if (priorityQueue->isEmpty())
-            {
-                messagesErrorsWarning("Nao ha pacientes aguardando atendimento.");
-                break;
-            }
+    Patient pacienteChamado = priorityQueue->consultNext();
+    pacienteChamado.setStagePatient(StageOfPatient::ATENDIDO);
+    pacienteChamado.setTimeMedicalCare(healthUnit->getShiftLast().getShiftClock());
+    pacienteChamado.setTimeOfWaiting(healthUnit->getShiftLast().getShiftClock() - pacienteChamado.getArrival());
 
-            Patient pacienteChamado = priorityQueue->consultNext();
-            pacienteChamado.setStagePatient(StageOfPatientCare::EM_ATENDIMENTO);
-            pacienteChamado.setTimeMedicalCare(healthUnit->getShiftLast().getShiftClock());
-            pacienteChamado.setTimeOfWaiting(healthUnit->getShiftLast().getShiftClock() - pacienteChamado.getArrival());
+    if (priorityQueue->removePatientBegin())
+    {
+        queuePatientCareHistory->enqueue(pacienteChamado);
 
-            if (priorityQueue->removePatientBegin())
-            {
-                queuePatientCareHistory->enqueue(pacienteChamado);
-
-                medicalCare->callTheNextPatient(queuePatientCareHistory->getPatient()); // Referencia o original
-                cout
-                    << "\n---------------------------------------------------------\n";
-                cout << "Paciente chamado: " << pacienteChamado.getName()
-                     << " | ID: " << pacienteChamado.getId()
-                     << " | Prioridade: " << pacienteChamado.showPriority()
-                     << " | Tempo de espera: " << pacienteChamado.getTimeOfWaiting() << " min. \n";
-                cout << "Status: " << pacienteChamado.getStagePatient() << "\n";
-                cout << "---------------------------------------------------------\n\n";
-            }
-            else
-            {
-                cerr << "Erro eo tentar remover o paciente da fila de pioridades;" << endl;
-            }
-
-            break;
-        }
-        case 2:
-        {
-            int idPaciente;
-            string prontuario;
-
-            cout << "Digite o ID do paciente que concluiu o atendimento: ";
-            cin >> idPaciente;
-            cin.ignore();
-
-            cout << "Digite o prontuario: ";
-            getline(cin, prontuario);
-
-            if (medicalCare->concludeHospitalEncounter(prontuario, idPaciente))
-            {
-                messagesSucess("Atendimento concluido com sucesso.");
-            }
-            else
-            {
-                messagesErrorsWarning("Paciente nao encontrado em atendimento.");
-            }
-
-            break;
-        }
-        case 3:
-            medicalCare->showPatientsInCare();
-            break;
-        case 4:
-            repeat = false;
-            break;
-        default:
-            messagesErrorsWarning("Opcao invalida! Tente novamente.");
-            continue;
-        }
-    } while (repeat);
+        cout
+            << "\n---------------------------------------------------------\n";
+        cout << "Paciente chamado: " << pacienteChamado.getName()
+             << " | ID: " << pacienteChamado.getId()
+             << " | Prioridade: " << pacienteChamado.showPriority()
+             << " | Tempo de espera: " << pacienteChamado.getTimeOfWaiting() << " min. \n";
+        cout << "Status: " << pacienteChamado.getStagePatient() << "\n";
+        cout << "---------------------------------------------------------\n\n";
+    }
+    else
+    {
+        cerr << "Erro eo tentar remover o paciente da fila de pioridades;" << endl;
+    }
 }
 
 void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory)
@@ -692,7 +637,7 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
 
             if (patient.getId() > 0)
             {
-                patient.setStagePatient(StageOfPatientCare::DESISTENCIA);
+                patient.setStagePatient(StageOfPatient::DESISTENCIA);
                 linkedListDropOutPatient.insertLinkedListDropOutPatient(patient);
                 actions.push_back(make_pair(patient, TypeActions::DESISTENCIA));
                 messagesSucess("Paciente " + patient.getName() + " esta na lista de desistente.");
@@ -710,6 +655,7 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vec
     }
 
     pair<Patient, TypeActions> action = actions.back();
+
     if (action.second == TypeActions::CHEGADA)
     {
         Patient patient = fila.RegisterWithdrawal(action.first.getId());
@@ -733,13 +679,14 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vec
 
         Patient patient = action.first;
         actions.pop_back();
-        patient.setStagePatient(StageOfPatientCare::FILA_PRIORIDADE);
+        patient.setStagePatient(StageOfPatient::FILA_PRIORIDADE);
         fila.RegisterArrival(patient);
         messagesSucess("Desistencia do paciente " + patient.getName() + " desfeita.");
         return;
     }
 
     int previousPriority;
+
     switch (action.first.getPriority())
     {
     case static_cast<int>(PriorityTimeColor::VERMELHO):
@@ -772,9 +719,6 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vec
         messagesErrorsWarning("Nao foi possivel desfazer a reclassificacao.");
     }
 }
-// =======================================================
-// CADASTROS PADRÕES
-// =======================================================
 
 // =======================================================
 // CONFIGURaÇÕES

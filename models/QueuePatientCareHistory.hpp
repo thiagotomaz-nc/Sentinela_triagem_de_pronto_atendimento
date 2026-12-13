@@ -2,6 +2,7 @@
 #define _QueuePatientCareHistory_HPP_
 
 #include "patient.hpp"
+#include "Shifts.hpp"
 #include <iostream>
 #include <vector>
 
@@ -10,6 +11,7 @@ using namespace std;
 typedef struct NoQueuePatientCareHistory
 {
     Patient patient;
+    Shift *shift;
     NoQueuePatientCareHistory *nextHistoryPatient;
 } NoQueuePatientCareHistory;
 
@@ -29,11 +31,11 @@ public:
     void enqueue(Patient patient);
     void dequeue();
     bool isEmpty();
-    int getN_elements();
+    int getLength();
 
     Patient getPeek();
-    Patient * getPatient();
-    vector<Patient> getPatientsInCallOrder();
+    Patient *getPatient();
+    vector<Patient> getPatientsInCallOrder(); // verificar depois o que isso faz;
     void showQueuePatientCareHistory();
 
     ~QueuePatientCareHistory();

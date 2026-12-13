@@ -1,7 +1,8 @@
 #ifndef _STACK_OF_ACTIONS_HPP_
 #define _STACK_OF_ACTIONS_HPP_
 
-#include "Shifts.hpp"
+#include "patient.hpp"
+#include "enumTypeActions.h"
 #include <list>
 #include <string>
 #include <iostream>
@@ -11,11 +12,12 @@ using namespace std;
 typedef struct NoQueueAction
 {
     Patient Patient;
+    TypeActions action;
     NoQueueAction *nextNoAction;
 } NoQueueAction;
 
 // unidade de saude
-class LinkedListDropOutPatient
+class StackOfActions
 {
 
 private:
@@ -24,17 +26,18 @@ private:
     int size;
 
 public:
-    LinkedListDropOutPatient();
+    StackOfActions();
 
-    void undoLastAction();
-    void push();
+    NoQueueAction undoLastAction();
+    void push(Patient patient, TypeActions action);
     void pop();
     bool isEmpty();
     Patient getPeek();
     int getSize();
+    
     void showStackOfActions();
 
-    ~LinkedListDropOutPatient();
+    ~StackOfActions();
 };
 
 #endif
