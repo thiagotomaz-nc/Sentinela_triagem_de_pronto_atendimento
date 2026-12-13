@@ -2,7 +2,6 @@
 
 StackOfActions::StackOfActions()
 {
-    this->noQueueAction = nullptr;
     this->top = nullptr;
     this->size = 0;
 }
@@ -26,25 +25,33 @@ NoQueueAction StackOfActions::pop()
     if (isEmpty())
     {
         cout << "Pilha de acoes vazia.\n\n";
-        return;
+        return NoQueueAction{};
     }
 
     NoQueueAction noQueueAction = *this->top;
-
-    this->top = this->top->nextNoAction;
+    NoQueueAction *removedAction = this->top;
+    this->top = removedAction->nextNoAction;
+    delete removedAction;
     this->size--;
+    noQueueAction.nextNoAction = nullptr;
 
     return noQueueAction;
 }
 
 bool StackOfActions::isEmpty()
 {
-    return this->size > 0;
+    return this->top == nullptr;
 }
 
 NoQueueAction StackOfActions::getPeek()
 {
-    return *this->noQueueAction;
+    if (isEmpty())
+    {
+        cout << "Pilha de acoes vazia.\n\n";
+        return NoQueueAction{};
+    }
+
+    return *this->top;
 }
 
 int StackOfActions::getSize()
@@ -52,4 +59,10 @@ int StackOfActions::getSize()
     return this->size;
 }
 
-StackOfActions::~StackOfActions() {}
+StackOfActions::~StackOfActions()
+{
+    while (!isEmpty())
+    {
+        pop();
+    }
+}

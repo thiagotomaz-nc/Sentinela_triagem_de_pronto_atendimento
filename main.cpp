@@ -18,9 +18,9 @@ using namespace std;
 // menus
 void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // recebe os dados necessários para gerar o relatório ao encerrar o plantão
 void CallNextPatient(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, QueuePatientCareHistory *queuePatientCareHistory);
-void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId, vector<pair<Patient, TypeActions>> &actions);
-void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<pair<Patient, TypeActions>> &actions);
-void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<pair<Patient, TypeActions>> &actions);
+void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId, StackOfActions &actions);
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, StackOfActions &actions);
+void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, StackOfActions &actions);
 
 // FUNCOES
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
@@ -42,7 +42,6 @@ int main()
     LinkedListDropOutPatient linkedListDropOutPatient; // lista de desistentes
     QueuePatientCareHistory queuePatientCareHistory;   // fila de historico de atendimentos do cliente
     StackOfActions stackOfActions;
-    vector<pair<Patient, TypeActions>> actions;        // vector de par de valores <Pacientes, tipos de actions>;
     int proximoId = 1;                                 // atualizar conforme os cadastros
 
     cout
@@ -188,7 +187,7 @@ int main()
                 {
                     if (fila.RegisterArrival(paciente))
                     {
-                        actions.push_back(make_pair(paciente, TypeActions::CHEGADA));
+                        stackOfActions.push(paciente, TypeActions::CHEGADA);
                         messagesSucess("Paciente " + paciente.getName() + " com prioridade [ " + paciente.showPriority() + " ] cadastrado com sucesso. Aguarde atendimento...");
                         fila.ListWaitingQueue();
                     }
@@ -203,7 +202,7 @@ int main()
             break;
         }
         case 6:
-            menuPatientReclassifyPriority(fila, proximoId, actions);
+            menuPatientReclassifyPriority(fila, proximoId, stackOfActions);
             break;
         case 7:
         {
@@ -229,10 +228,10 @@ int main()
             break;
         }
         case 10:
-            menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient, actions);
+            menuRegisterWithdrawal(fila, proximoId, linkedListDropOutPatient, stackOfActions);
             break;
         case 11:
-            undoLastAction(fila, linkedListDropOutPatient, actions);
+            undoLastAction(fila, linkedListDropOutPatient, stackOfActions);
             break;
         case 12:
             deleteTerminal();
@@ -540,7 +539,7 @@ void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, Priorit
 // =======================================================
 // MENU PATIENT
 // =======================================================
-void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId, vector<pair<Patient, TypeActions>> &actions)
+void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId, StackOfActions &actions)
 {
     bool repeat = true;
     int option = -1;
@@ -608,7 +607,7 @@ void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId, vector<p
                     if (fila.priorityUpdatePatient(option, prioridade) &&
                         patient.getPriority() != prioridade)
                     {
-                        actions.push_back(make_pair(patient, TypeActions::RECLASSIFICACAO));
+                        actions.push(patient, TypeActions::RECLASSIFICACAO);
                     }
                     repeat = false;
                     break;
@@ -623,7 +622,7 @@ void menuPatientReclassifyPriority(PriorityQueue &fila, int &proximoId, vector<p
 }
 
 // paaciente registrar desistencia
-void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, vector<pair<Patient, TypeActions>> &actions)
+void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, StackOfActions &actions)
 {
     bool repeat = true;
     int option = -1;
@@ -660,29 +659,29 @@ void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropO
             {
                 patient.setStagePatient(StageOfPatient::DESISTENCIA);
                 linkedListDropOutPatient.insertLinkedListDropOutPatient(patient);
-                actions.push_back(make_pair(patient, TypeActions::DESISTENCIA));
+                actions.push(patient, TypeActions::DESISTENCIA);
                 messagesSucess("Paciente " + patient.getName() + " esta na lista de desistente.");
             }
         }
     }
 }
 
-void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vector<pair<Patient, TypeActions>> &actions)
+void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, StackOfActions &actions)
 {
-    if (actions.empty())
+    if (actions.isEmpty())
     {
         messagesErrorsWarning("Nao ha acao para desfazer.");
         return;
     }
 
-    pair<Patient, TypeActions> action = actions.back();
+    NoQueueAction action = actions.getPeek();
 
-    if (action.second == TypeActions::CHEGADA)
+    if (action.action == TypeActions::CHEGADA)
     {
-        Patient patient = fila.RegisterWithdrawal(action.first.getId());
+        Patient patient = fila.RegisterWithdrawal(action.Patient.getId());
         if (patient.getId() > 0)
         {
-            actions.pop_back();
+            actions.pop();
             messagesSucess("Cadastro do paciente " + patient.getName() + " desfeito.");
             return;
         }
@@ -690,16 +689,16 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vec
         return;
     }
 
-    if (action.second == TypeActions::DESISTENCIA)
+    if (action.action == TypeActions::DESISTENCIA)
     {
-        if (!dropouts.removeLinkedListDropOutPatient(action.first.getId()))
+        if (!dropouts.removeLinkedListDropOutPatient(action.Patient.getId()))
         {
             messagesErrorsWarning("Nao foi possivel desfazer a desistencia.");
             return;
         }
 
-        Patient patient = action.first;
-        actions.pop_back();
+        Patient patient = action.Patient;
+        actions.pop();
         patient.setStagePatient(StageOfPatient::FILA_PRIORIDADE);
         fila.RegisterArrival(patient);
         messagesSucess("Desistencia do paciente " + patient.getName() + " desfeita.");
@@ -708,7 +707,7 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vec
 
     int previousPriority;
 
-    switch (action.first.getPriority())
+    switch (action.Patient.getPriority())
     {
     case static_cast<int>(PriorityTimeColor::VERMELHO):
         previousPriority = 1;
@@ -730,10 +729,10 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, vec
         return;
     }
 
-    if (fila.priorityUpdatePatient(action.first.getId(), previousPriority))
+    if (fila.priorityUpdatePatient(action.Patient.getId(), previousPriority))
     {
-        actions.pop_back();
-        messagesSucess("Prioridade do paciente " + action.first.getName() + " restaurada.");
+        actions.pop();
+        messagesSucess("Prioridade do paciente " + action.Patient.getName() + " restaurada.");
     }
     else
     {

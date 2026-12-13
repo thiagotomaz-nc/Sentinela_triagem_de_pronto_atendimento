@@ -2,7 +2,7 @@
 #define _STACK_OF_ACTIONS_HPP_
 
 #include "patient.hpp"
-#include "enumTypeActions.h"
+#include "../enuns/enumTypeActions.h"
 #include <list>
 #include <string>
 #include <iostream>
