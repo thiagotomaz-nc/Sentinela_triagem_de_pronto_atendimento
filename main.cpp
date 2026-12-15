@@ -16,7 +16,7 @@
 using namespace std;
 
 // menus
-void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // recebe os dados necessários para gerar o relatório ao encerrar o plantão
+void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory, StackOfActions &actions); // recebe os dados necessários para gerar o relatório ao encerrar o plantão
 void CallNextPatient(EmergencyCareUnit *healthUnit, PriorityQueue *priorityQueue, QueuePatientCareHistory *queuePatientCareHistory);
 void menuPatientReclassifyPriority(PriorityQueue &filam, int &proximoId, StackOfActions &actions);
 void menuRegisterWithdrawal(PriorityQueue &fila, int &proximoId, LinkedListDropOutPatient &linkedListDropOutPatient, StackOfActions &actions);
@@ -24,7 +24,7 @@ void undoLastAction(PriorityQueue &fila, LinkedListDropOutPatient &dropouts, Sta
 
 // FUNCOES
 void shiftRegister(EmergencyCareUnit *healthUnit, int horarioInicio, int horarioFinal, string nameShift);
-void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue, int &proximoId, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory); // gera o relatório quando o relógio alcança o fim do plantão
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue, int &proximoId, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory, StackOfActions &actions); // gera o relatório quando o relógio alcança o fim do plantão
 void showDailyReport(EmergencyCareUnit *healthUnit, int totalRegistered, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory);
 
 // configurações
@@ -75,13 +75,13 @@ int main()
         switch (response)
         {
         case 1:
-            menuShift(&healthUnit, proximoId, fila, linkedListDropOutPatient, queuePatientCareHistory); // passa os dados atuais para o relatório automático
+            menuShift(&healthUnit, proximoId, fila, linkedListDropOutPatient, queuePatientCareHistory, stackOfActions); // passa os dados atuais para o relatório automático
             break;
         case 2:
         {
             if (!healthUnit.isEmpty() && healthUnit.getShiftLast().getShiftStatus())
             {
-                shiftAdvancedClock(&healthUnit, fila, proximoId, linkedListDropOutPatient, queuePatientCareHistory); // fecha automaticamente ao atingir o horário previsto
+                shiftAdvancedClock(&healthUnit, fila, proximoId, linkedListDropOutPatient, queuePatientCareHistory, stackOfActions); // fecha automaticamente ao atingir o horário previsto
             }
             else
             {
@@ -251,7 +251,7 @@ int main()
 // =======================================================
 // MENU CADASTRAR plantões
 // =======================================================
-void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory)
+void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &priorityQueue, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory, StackOfActions &actions)
 {
     bool repeat = true;
     int option = -1;
@@ -291,6 +291,7 @@ void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &pri
 
             string nomePlantao = "Plantao " + to_string(healthUnit->getCountListShifts() + 1);
 
+            actions.clear();
             shiftRegister(healthUnit, horarioInicio, horarioFim, nomePlantao);
             repeat = false;
             break;
@@ -305,6 +306,7 @@ void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &pri
             }
 
             healthUnit->getShiftLast().shiftClose();
+            actions.clear();
             messagesSucess("Plantao (" + healthUnit->getShiftLast().getShiftName() + ") finalizado com sucesso.");
             showDailyReport(healthUnit, proximoId - 1, priorityQueue, dropouts, careHistory); // exibe automaticamente após o término
             break;
@@ -320,7 +322,7 @@ void menuShift(EmergencyCareUnit *healthUnit, int &proximoId, PriorityQueue &pri
     } while (repeat);
 }
 
-void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue, int &proximoId, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory)
+void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQueue, int &proximoId, LinkedListDropOutPatient &dropouts, QueuePatientCareHistory &careHistory, StackOfActions &actions)
 {
     bool response = true;
     int option = -1;
@@ -352,6 +354,7 @@ void shiftAdvancedClock(EmergencyCareUnit *healthUnit, PriorityQueue &priorityQu
             if (healthUnit->getShiftLast().getShiftClock() >= healthUnit->getShiftLast().getShiftEndTime()) // término automático ao alcançar 360 minutos
             {
                 healthUnit->getShiftLast().shiftClose();
+                actions.clear();
                 messagesSucess("Plantao (" + healthUnit->getShiftLast().getShiftName() + ") finalizado ao atingir o tempo previsto.");
                 showDailyReport(healthUnit, proximoId - 1, priorityQueue, dropouts, careHistory); // exibe o relatório somente após o término
             }

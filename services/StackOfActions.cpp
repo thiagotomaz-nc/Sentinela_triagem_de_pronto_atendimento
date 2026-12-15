@@ -59,10 +59,15 @@ int StackOfActions::getSize()
     return this->size;
 }
 
-StackOfActions::~StackOfActions()
+void StackOfActions::clear()
 {
     while (!isEmpty())
     {
         pop();
     }
+}
+
+StackOfActions::~StackOfActions()
+{
+    clear();
 }

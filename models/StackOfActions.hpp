@@ -33,6 +33,7 @@ public:
     bool isEmpty();
     NoQueueAction getPeek(); // Topo da pilha sem remover da pilha;
     int getSize(); 
+    void clear();
 
     ~StackOfActions();
 };
